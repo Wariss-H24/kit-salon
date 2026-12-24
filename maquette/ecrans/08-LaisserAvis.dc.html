@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>8. Laisser un avis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#26161a}a:hover{color:#8c1d43}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; display: flex; flex-direction: column; background: #fdf9f5; color: #26161a; font-family: Figtree, sans-serif; font-size: 16px; line-height: 1.4; overflow: hidden">
+<header style="flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; height: 64px; padding: 0 12px"><a href="MesRendezVous.dc.html" aria-label="Retour" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="margin: 0; text-align: center; font-family: 'Bodoni Moda', Georgia, serif; font-weight: 600; font-size: 20px">Votre avis</h1></header><main style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 18px"><img src="../images/brun.jpg" alt="Cheveux bruns brillants" style="display: block; object-fit: cover; width: 100%; height: 170px; border-radius: 18px; flex: none"><div style="text-align: center"><h2 style="margin: 0; font-family: 'Bodoni Moda', Georgia, serif; font-weight: 600; font-size: 26px">Coupe et brushing</h2><span style="font-size: 15px; color: #6d5a5c">Samedi 12 décembre</span></div><div style="display: flex; justify-content: center; gap: 4px"><sc-for list="{{ stars }}" as="s" hint-placeholder-count="5"><button onClick="{{ s.pick }}" aria-label="{{ s.label }}" style="width: 52px; height: 52px; padding: 6px; border: 0; background: none"><svg viewBox="0 0 24 24" width="40" height="40" fill="{{ s.fill }}" stroke="#8c1d43" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.800z"/></svg></button></sc-for></div><div style="display: flex; flex-direction: column; gap: 7px"><label for="com" style="font-size: 14px; font-weight: 600">Votre commentaire</label><textarea id="com" placeholder="Qu’avez-vous pensé du résultat ?" style="width: 100%; box-sizing: border-box; height: 92px; padding: 14px 16px; border: 1px solid #d9cac4; border-radius: 14px; background: #ffffff; color: #26161a; font: 16px Figtree, sans-serif; resize: none"></textarea></div><button style="display: flex; align-items: center; justify-content: center; gap: 10px; height: 64px; border: 1px dashed #b9adb2; border-radius: 14px; background: #f5ebe5; color: #26161a; font: 600 15px Figtree, sans-serif"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>Ajouter une photo</button><span style="font-size: 14px; color: #6d5a5c">Le salon lit votre avis avant de l’afficher dans l’appli.</span></main><div style="flex: none; padding: 14px 20px 22px; border-top: 1px solid #eaded8; display: flex; flex-direction: column; gap: 10px"><a href="MesRendezVous.dc.html" style="flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 100%; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: #8c1d43; color: #ffffff; font: 600 16px Figtree, sans-serif; text-decoration: none; ">Envoyer mon avis</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = {n:4};
+renderVals() { return {stars:[1,2,3,4,5].map(n=>({label:n+' sur 5',fill:n<=this.state.n?'#8c1d43':'#ffffff',pick:()=>this.setState({n})}))}; }
+}
+</script>
+</body>
+</html>

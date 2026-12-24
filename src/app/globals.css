@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-bodoni), Georgia, serif;
+  --font-sans: var(--font-figtree), sans-serif;
+}
+
+@theme {
+  --color-paper: #fdf9f5;
+  --color-ink: #26161a;
+  --color-muted: #6d5a5c;
+  --color-line: #eaded8;
+  --color-edge: #cdbcb6;
+  --color-field: #d9cac4;
+  --color-accent: #8c1d43;
+  --color-blush: #f7e0e1;
+  --color-sand: #f5ebe5;
+  --color-night: #2b181d;
+  --color-peach: #f0c9b4;
+  --color-danger: #a1122e;
+  --shadow-soft: 0 4px 18px rgb(80 40 40 / 0.08);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper font-sans text-base leading-[1.4] text-ink antialiased; }
+  h1, h2, h3 { @apply font-display font-semibold; }
+  b { @apply font-semibold; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    a, button { transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
+  }
+}
+
+@utility wrap { @apply mx-auto w-full max-w-[1208px] px-5 md:px-6; }
+@utility card { @apply rounded-3xl bg-white p-7 shadow-soft; }
+@utility h-section { @apply font-display text-[21px] leading-tight font-semibold md:text-[42px]; }
+@utility input {
+  @apply w-full rounded-[14px] border border-field bg-white px-4 py-3.5 text-base text-ink placeholder:text-muted aria-invalid:border-danger;
+}

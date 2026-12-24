@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>18. Horaires et congés</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#26161a}a:hover{color:#8c1d43}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; display: flex; flex-direction: column; background: #fdf9f5; color: #26161a; font-family: Figtree, sans-serif; font-size: 16px; line-height: 1.4; overflow: hidden">
+<header style="flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; height: 64px; padding: 0 12px"><a href="SalonAccueil.dc.html" aria-label="Retour" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="margin: 0; text-align: center; font-family: 'Bodoni Moda', Georgia, serif; font-weight: 600; font-size: 20px">Horaires et congés</h1></header><main style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 16px"><div><sc-for list="{{ days }}" as="d" hint-placeholder-count="7"><div style="display: flex; align-items: center; min-height: 54px; border-bottom: 1px solid #eaded8"><b style="width: 104px; font-weight: 600">{{ d.n }}</b><span style="flex: 1; color: {{ d.fg }}">{{ d.h }}</span><button onClick="{{ d.flip }}" role="switch" aria-checked="{{ d.on }}" aria-label="{{ d.n }}" style="width: 50px; height: 44px; padding: 0; border: 0; background: none"><span style="display: flex; justify-content: {{ d.side }}; width: 50px; height: 30px; box-sizing: border-box; padding: 3px; border-radius: 15px; background: {{ d.bg }}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #ffffff"></span></span></button></div></sc-for></div><div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: 'Bodoni Moda', Georgia, serif; font-weight: 600; font-size: 21px">Congés</h2></div><div style="display: flex; gap: 12px; padding: 16px; border-radius: 16px; background: #f5ebe5; color: #26161a"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><div style="font-size: 15px"><b style="font-weight: 600">Du 15 au 21 février</b><br>Aucune réservation possible</div></div><button style="flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 100%; height: 52px; padding: 0 12px; border: 1px solid #cdbcb6; border-radius: 26px; background: #ffffff; color: #26161a; font: 600 16px Figtree, sans-serif; text-decoration: none; "><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 5v14M5 12h14"/></svg>Ajouter des congés</button></main><div style="flex: none; padding: 14px 20px 22px; border-top: 1px solid #eaded8; display: flex; flex-direction: column; gap: 10px"><a href="SalonAccueil.dc.html" style="flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 100%; height: 52px; padding: 0 12px; border: 0; border-radius: 26px; background: #8c1d43; color: #ffffff; font: 600 16px Figtree, sans-serif; text-decoration: none; ">Enregistrer</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = {o:[false,true,true,true,true,true,false]};
+renderVals() { const names=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];return {days:names.map((n,i)=>{const on=this.state.o[i];return {n,on,fg:on?'#26161a':'#6d5a5c',h:on?(i===5?'9:00 à 18:00':'9:00 à 19:00'):'Fermé',side:on?'flex-end':'flex-start',bg:on?'#8c1d43':'#94898f',flip:()=>this.setState({o:this.state.o.map((v,j)=>j===i?!v:v)})};})}; }
+}
+</script>
+</body>
+</html>
