@@ -36,3 +36,51 @@ export async function shrinkPhoto(file: File): Promise<Blob> {
   bitmap.close();
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("photo"))), "image/jpeg", 0.85));
 }
+
+export const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
+export const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+export const VIDEO_MAX_SECONDS = 60;
+
+export function sniffVideo(b: Uint8Array): { type: string; ext: string } | null {
+  const text = (from: number, to: number) => String.fromCharCode(...b.slice(from, to));
+  if (text(4, 8) === "ftyp") return text(8, 12) === "qt  " ? { type: "video/quicktime", ext: "mov" } : { type: "video/mp4", ext: "mp4" };
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return { type: "video/webm", ext: "webm" };
+  return null;
+}
+
+/** Navigateur : vérifie qu'une vidéo est lisible et courte, et en tire une image fixe. */
+export async function videoPoster(file: File): Promise<Blob | "long" | null> {
+  const url = URL.createObjectURL(file);
+  const video = document.createElement("video");
+  const event = (name: string) => new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(name)), 15_000);
+    video.addEventListener(name, () => { clearTimeout(timer); resolve(); }, { once: true });
+    video.addEventListener("error", () => { clearTimeout(timer); reject(new Error("vidéo")); }, { once: true });
+  });
+  try {
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+    const ready = event("loadeddata");
+    video.src = url;
+    video.load();
+    await ready;
+    if (!video.videoWidth) return null;
+    if (Number.isFinite(video.duration) && video.duration > VIDEO_MAX_SECONDS) return "long";
+    const seeked = event("seeked");
+    video.currentTime = Math.min(0.5, (Number.isFinite(video.duration) ? video.duration : 1) / 2);
+    await seeked;
+    const scale = Math.min(1, 1200 / Math.max(video.videoWidth, video.videoHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.getContext("2d")!.drawImage(video, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+  } catch {
+    return null;
+  } finally {
+    video.removeAttribute("src");
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}

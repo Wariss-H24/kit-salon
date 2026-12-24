@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LangSwitch } from "@/components/nav";
-import { btn, Icon } from "@/components/ui";
+import { btn, ButtonLink, Icon } from "@/components/ui";
 import { getDict, href } from "@/i18n";
 import { formatTime, salonNow } from "@/lib/dates";
 import { formatDuration, formatLongDate, formatShortDate } from "@/lib/format";
 import { pageLang, type LangParams } from "@/lib/page";
-import { getEntries, getRequests, requireAdmin, type Entry } from "@/lib/salon";
+import { countPendingReviews, getEntries, getRequests, requireAdmin, type Entry } from "@/lib/salon";
 import { logout } from "@/lib/salon-actions";
 
 export default async function Dashboard({ params }: LangParams) {
@@ -15,7 +15,7 @@ export default async function Dashboard({ params }: LangParams) {
   const dict = getDict(lang);
   const t = dict.salon;
   const { today, nowMinutes } = salonNow();
-  const [all, pending, proposed] = await Promise.all([getEntries(db, today, today), getRequests(db, "pending", today), getRequests(db, "proposed", today)]);
+  const [all, pending, proposed, reviews] = await Promise.all([getEntries(db, today, today), getRequests(db, "pending", today), getRequests(db, "proposed", today), countPendingReviews(db)]);
   const entries = all.filter((e) => e.status === "accepted" || e.status === "done");
   const next = entries.find((e) => e.kind === "appointment" && e.status === "accepted" && e.end > nowMinutes);
 
@@ -59,6 +59,7 @@ export default async function Dashboard({ params }: LangParams) {
       {pending.map(card)}
       {proposed.length > 0 && <h2 className="mt-1 text-[21px]">{t.waiting}</h2>}
       {proposed.map(card)}
+      {reviews > 0 && <ButtonLink href={href(lang, "/salone/recensioni")} variant="outline"><Icon name="star" />{t.reviews.toCheck(reviews)}</ButtonLink>}
 
       <div className="mt-1 flex items-baseline justify-between">
         <h2 className="text-[21px]">{t.then}</h2>
@@ -75,7 +76,11 @@ export default async function Dashboard({ params }: LangParams) {
           </li>
         ))}
       </ul>
-      <form action={logout.bind(null, lang)} className="mt-6"><button className={`${btn("sand", true)} w-full`}>{t.login.logout}</button></form>
+      <div className="grid grid-cols-2 gap-2.5">
+        <ButtonLink href={href(lang, "/salone/foto/nuovo")} variant="sand" small><Icon name="camera" />{t.works.photo}</ButtonLink>
+        <ButtonLink href={href(lang, "/salone/orari")} variant="sand" small><Icon name="clock" />{dict.footer.hours}</ButtonLink>
+      </div>
+      <form action={logout.bind(null, lang)} className="mt-3"><button className={`${btn("sand", true)} w-full`}>{t.login.logout}</button></form>
     </div>
   );
 }

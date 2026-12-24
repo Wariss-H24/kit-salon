@@ -34,7 +34,7 @@ export default async function EntryPage({ params }: Props) {
   const availability = open ? await getAvailability({ ...own, end: own.start + minutes }) : null;
   // Adresse valable 10 minutes : la photo n'est jamais publique.
   const photo = e.photo ? (await db.storage.from("inspirations").createSignedUrl(e.photo, 600)).data?.signedUrl : undefined;
-  const event = (["accepted", "declined", "proposed", "cancelled"] as ClientEvent[]).find((x) => x === e.status);
+  const event = (["accepted", "declined", "proposed", "cancelled", "done"] as ClientEvent[]).find((x) => x === e.status);
   const message = event && e.phone && e.client && e.service
     ? whatsappUrl(e.phone, clientMessage(event, { lang: e.lang, client: e.client, service: e.service, ...own, token: e.token })) : null;
   const agenda = href(lang, `/salone/agenda?giorno=${e.date}`);

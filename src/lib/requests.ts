@@ -10,9 +10,10 @@ export interface RequestRow {
   proposed_day: string | null; proposed_start_min: number | null; hold_expires_at: string | null;
   service_id: string | null; service_name_it: string; service_name_fr: string; service_image: string | null; price_cents: number | null;
   client_name: string;
+  reviews: { id: string } | { id: string }[] | null;
 }
 const COLUMNS =
-  "id, token, status, day, start_min, end_min, proposed_day, proposed_start_min, hold_expires_at, service_id, service_name_it, service_name_fr, service_image, price_cents, client_name";
+  "id, token, status, day, start_min, end_min, proposed_day, proposed_start_min, hold_expires_at, service_id, service_name_it, service_name_fr, service_image, price_cents, client_name, reviews(id)";
 
 export async function findRequests(tokens: unknown[]): Promise<RequestRow[]> {
   const valid = tokens.filter(isToken).slice(0, 20);
@@ -31,6 +32,7 @@ export const toAppointment = (r: RequestRow): Appointment => ({
   date: r.day,
   start: r.start_min,
   held: r.status === "accepted" || !r.hold_expires_at || new Date(r.hold_expires_at) > new Date(),
+  reviewed: Array.isArray(r.reviews) ? r.reviews.length > 0 : r.reviews !== null,
   ...(r.status === "proposed" && r.proposed_day && r.proposed_start_min !== null && { proposed: { date: r.proposed_day, start: r.proposed_start_min } }),
 });
 

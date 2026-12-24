@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LangSwitch } from "@/components/nav";
+import { Stars } from "@/components/stars";
 import { ButtonLink, Icon, Logo, type IconName } from "@/components/ui";
 import { WorkCard } from "@/components/work-card";
 import { getDict, href } from "@/i18n";
-import { getFeaturedWorks, getServices } from "@/lib/data";
+import { getFeaturedWorks, getReviews, getServices } from "@/lib/data";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { pageLang, pageMeta, type LangParams } from "@/lib/page";
 import type { Category } from "@/lib/types";
@@ -21,7 +22,7 @@ const categories: { id: Category; image: string }[] = [
 export default async function Home({ params }: LangParams) {
   const lang = await pageLang(params);
   const t = getDict(lang);
-  const [services, works] = await Promise.all([getServices(), getFeaturedWorks()]);
+  const [services, works, reviews] = await Promise.all([getServices(), getFeaturedWorks(), getReviews()]);
   const seeAll = "font-medium underline underline-offset-3 hover:text-accent";
 
   return (
@@ -71,18 +72,18 @@ export default async function Home({ params }: LangParams) {
         </div>
       </section>
 
-      <section className="wrap mt-9 md:mt-0 md:pt-5 md:pb-19">
+      {works.length > 0 && <section className="wrap mt-9 md:mt-0 md:pt-5 md:pb-19">
         <div className="flex items-end justify-between">
           <h2 className="h-section">{t.works.title}</h2>
           <Link href={href(lang, "/lavori")} className={`flex items-center gap-2 py-2 text-[15px] md:text-base md:font-semibold md:text-accent ${seeAll}`}>
             {t.home.seeAll}<span className="hidden md:inline"><Icon name="arrow" /></span>
           </Link>
         </div>
-        <p className="mt-1 text-sm text-muted">{t.sampleImages}</p>
+        {works.some((w) => w.image.startsWith("/")) && <p className="mt-1 text-sm text-muted">{t.sampleImages}</p>}
         <div className="mt-4 grid grid-cols-2 gap-3 md:mt-7 md:gap-5.5 lg:grid-cols-4">
           {works.map((w) => <WorkCard key={w.id} work={w} service={services.find((s) => s.id === w.serviceId)} lang={lang} price />)}
         </div>
-      </section>
+      </section>}
 
       <section className="mt-9 md:mt-0 md:bg-blush md:py-19">
         <div className="wrap">
@@ -121,6 +122,26 @@ export default async function Home({ params }: LangParams) {
           ))}
         </div>
       </section>
+
+      {reviews.length > 0 && (
+        <section className="wrap mt-9 md:mt-0 md:pb-19">
+          <h2 className="h-section">{t.review.list}</h2>
+          <ul className="mt-4 grid items-start gap-4 md:mt-8.5 md:grid-cols-2 md:gap-5.5 lg:grid-cols-3">
+            {reviews.map((r) => (
+              <li key={r.id} className="card flex flex-col gap-3 max-md:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0"><b className="block break-words">{r.name}</b><span className="text-sm text-muted">{r.service[lang]}</span></div>
+                  <Stars value={r.rating} label={t.review.star(r.rating)} />
+                </div>
+                <p className="break-words whitespace-pre-line">{r.comment}</p>
+                {/* eslint-disable-next-line @next/next/no-img-element -- adresse temporaire */}
+                {r.photo && <img src={r.photo} alt="" loading="lazy" className="max-h-80 w-full rounded-xl object-cover" />}
+                {r.reply && <p className="rounded-2xl bg-sand p-3.5 text-[15px] break-words whitespace-pre-line"><b className="block">{t.review.from}</b>{r.reply}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="wrap mt-9 grid items-center gap-6 md:mt-0 md:grid-cols-[1fr_1.25fr] md:gap-14">
         <div className="relative h-60 overflow-hidden rounded-[24px_120px_24px_24px] md:h-[460px] md:rounded-[24px_200px_24px_24px]">

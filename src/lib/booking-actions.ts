@@ -16,6 +16,7 @@ import { adminClient } from "./supabase/admin";
 import type { Appointment } from "./types";
 
 export type BookingError = "name" | "phone" | "slot" | "taken" | "photoType" | "tooMany" | "generic";
+export type ReviewResult = { ok: true } | { ok: false; error: "unavailable" | "photoType" | "tooMany" | "generic" };
 export type BookingResult = { ok: true; token: string } | { ok: false; error: BookingError };
 export type ChangeResult = { ok: true } | { ok: false; error: "taken" | "changed" | "tooMany" | "generic" };
 
@@ -30,6 +31,16 @@ async function allowed(action: string, max: number, seconds: number): Promise<bo
   const { data, error } = await adminClient().rpc("allow_request", { p_key: key, p_max: max, p_seconds: seconds });
   if (error) throw new Error(`Limite des envois : ${error.message}`);
   return data === true;
+}
+
+interface Photo { bytes: Uint8Array; type: string; path: string }
+async function readPhoto(f: FormData): Promise<Photo | null | "invalid"> {
+  const file = f.get("photo");
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (file.size > UPLOAD_MAX_BYTES) return "invalid";
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const kind = sniffPhoto(bytes);
+  return kind ? { bytes, type: kind.type, path: `${randomUUID()}.${kind.ext}` } : "invalid";
 }
 
 export async function submitBooking(rawLang: string, f: FormData): Promise<BookingResult> {
@@ -56,15 +67,8 @@ export async function submitBooking(rawLang: string, f: FormData): Promise<Booki
     if (!slot) return no("slot");
     if (!slot.free) return no("taken");
 
-    const file = f.get("photo");
-    let photo: { bytes: Uint8Array; type: string; path: string } | null = null;
-    if (file instanceof File && file.size > 0) {
-      if (file.size > UPLOAD_MAX_BYTES) return no("photoType");
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const kind = sniffPhoto(bytes);
-      if (!kind) return no("photoType");
-      photo = { bytes, type: kind.type, path: `${randomUUID()}.${kind.ext}` };
-    }
+    const photo = await readPhoto(f);
+    if (photo === "invalid") return no("photoType");
 
     const db = adminClient();
     const waiting = await db.from("appointments").select("id", { count: "exact", head: true })
@@ -151,3 +155,39 @@ export const moveRequest = async (token: string, day: string, start: number) =>
     if (typeof day !== "string" || !slotsForDay(a, day, minutes).some((s) => s.free && s.start === start)) return "taken";
     return { status: "pending", day, start_min: start, end_min: start + minutes, hold_expires_at: holdUntil(), ...NO_PROPOSAL };
   });
+
+/** Un seul avis par rendez-vous terminé. Il reste invisible jusqu'à la validation du salon. */
+export async function submitReview(token: string, f: FormData): Promise<ReviewResult> {
+  const no = (error: Extract<ReviewResult, { ok: false }>["error"]): ReviewResult => ({ ok: false, error });
+  try {
+    if (!isToken(token) || !(f instanceof FormData)) return no("unavailable");
+    const [row] = await findRequests([token]);
+    if (!row || row.status !== "done" || toAppointment(row).reviewed) return no("unavailable");
+    const rating = Number(f.get("rating"));
+    const comment = String(f.get("comment") ?? "").trim();
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5 || !comment || comment.length > 1000) return no("generic");
+    const photo = await readPhoto(f);
+    if (photo === "invalid") return no("photoType");
+    if (!(await allowed("review", 5, 3600))) return no("tooMany");
+
+    const db = adminClient();
+    if (photo) {
+      const up = await db.storage.from("reviews").upload(photo.path, photo.bytes, { contentType: photo.type });
+      if (up.error) throw new Error(`photo : ${up.error.message}`);
+    }
+    const { error } = await db.from("reviews").insert({
+      appointment_id: row.id, display_name: row.client_name.split(" ")[0], service_name_it: row.service_name_it, service_name_fr: row.service_name_fr,
+      rating, comment, photo_path: photo?.path ?? null,
+    });
+    if (error) {
+      if (photo) await db.storage.from("reviews").remove([photo.path]);
+      if (error.code === "23505") return no("unavailable"); // déjà un avis
+      throw new Error(error.message);
+    }
+    after(() => emailSalon("review", { id: row.id, client: row.client_name, service: serviceName(row), date: row.day, start: row.start_min }));
+    return { ok: true };
+  } catch (e) {
+    console.error("Avis non enregistré :", e instanceof Error ? e.message : "erreur");
+    return no("generic");
+  }
+}

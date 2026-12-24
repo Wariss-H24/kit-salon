@@ -27,8 +27,8 @@
 
 - [x] Étape 1 : structure, style, pages publiques en démonstration
 - [x] Étape 2 : base de données, connexion, espace du salon
-- [ ] Étape 3 : réservation complète
-- [ ] Étape 4 : réalisations (photos et vidéos), avis, horaires et congés
+- [x] Étape 3 : réservation complète
+- [x] Étape 4 : réalisations (photos et vidéos), avis, horaires et congés
 - [ ] Étape 5 : traductions, sécurité, tests, mise en ligne
 
 Tant que `SITE_INDEXABLE` ne vaut pas `true`, le site demande à Google de ne pas l'afficher.

@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { href } from "@/i18n";
-import { must, SERVICE_COLUMNS, toService, type ServiceRow } from "./data";
+import { isDemoMedia, must, SERVICE_COLUMNS, toService, WORK_COLUMNS, type ServiceRow, type WorkRow } from "./data";
 import { sessionClient } from "./supabase/clients";
 import type { Lang, Localized, Status } from "./types";
 
@@ -91,3 +91,33 @@ export async function getAllServices(db: Db) {
   return rows.map((r) => ({ ...toService(r), visible: r.visible }));
 }
 export type SalonService = Awaited<ReturnType<typeof getAllServices>>[number];
+
+/** Toutes les réalisations, publiées ou non. Les photos privées ont une adresse valable 1 heure. */
+export async function getSalonWorks(db: Db) {
+  const rows = must(await db.from("works").select(`${WORK_COLUMNS}, consent, published`).order("created_at", { ascending: false }).order("position")
+    .overrideTypes<(WorkRow & { consent: boolean; published: boolean })[]>());
+  return Promise.all(rows.map(async (r) => {
+    const file = r.media_type === "video" ? (r.poster ?? r.media) : r.media;
+    const preview = isDemoMedia(file) ? file
+      : ((await db.storage.from(r.published ? "works" : "works-private").createSignedUrl(file, 3600)).data?.signedUrl ?? "");
+    return { id: r.id, titleIt: r.title_it, titleFr: r.title_fr, category: r.category, serviceId: r.service_id, consent: r.consent, published: r.published, preview };
+  }));
+}
+
+export interface SalonReview {
+  id: string; status: "pending" | "visible" | "hidden"; name: string; service: Localized; rating: number; comment: string; reply: string | null; photo: string | null;
+}
+export async function getSalonReviews(db: Db): Promise<SalonReview[]> {
+  const rows = must(await db.from("reviews").select("id, status, display_name, service_name_it, service_name_fr, rating, comment, reply, photo_path").order("created_at", { ascending: false }).limit(200)
+    .overrideTypes<{ id: string; status: SalonReview["status"]; display_name: string; service_name_it: string; service_name_fr: string; rating: number; comment: string; reply: string | null; photo_path: string | null }[]>());
+  return Promise.all(rows.map(async (r) => ({
+    id: r.id, status: r.status, name: r.display_name, service: { it: r.service_name_it, fr: r.service_name_fr }, rating: r.rating, comment: r.comment, reply: r.reply,
+    photo: r.photo_path ? ((await db.storage.from("reviews").createSignedUrl(r.photo_path, 3600)).data?.signedUrl ?? null) : null,
+  })));
+}
+
+export async function countPendingReviews(db: Db): Promise<number> {
+  const { count, error } = await db.from("reviews").select("id", { count: "exact", head: true }).eq("status", "pending");
+  if (error) throw new Error(`Base de données : ${error.message}`);
+  return count ?? 0;
+}

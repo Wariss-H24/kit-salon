@@ -101,7 +101,7 @@ export function Tracking({ lang, appointment: a, availability, initialPanel }: {
           </div>
         )}
 
-        {a.status === "done" && <ButtonLink href={href(lang, `/recensione/${a.token}`)}>{t.mine.review}</ButtonLink>}
+        {a.status === "done" && !a.reviewed && <ButtonLink href={href(lang, `/recensione/${a.token}`)}>{t.mine.review}</ButtonLink>}
         {!active && a.status !== "accepted" && <ButtonLink href={href(lang, service.id ? `/prenota?servizio=${service.id}` : "/prenota")} variant="outline">{t.track.rebook}</ButtonLink>}
         {salon.whatsapp && (
           <a href={whatsappUrl(salon.whatsapp, t.track.whatsappText(service.name[lang], at(a.date, a.start)))} target="_blank" rel="noreferrer" className={btn("sand")}>

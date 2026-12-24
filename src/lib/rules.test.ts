@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bookableDays, slotsForDay } from "./availability";
 import { addDays, daysInMonth, salonNow, weekday } from "./dates";
 import { normalizePhone, whatsappUrl } from "./phone";
-import { photoError, sniffPhoto } from "./photo";
+import { photoError, sniffPhoto, sniffVideo } from "./photo";
 import type { Availability } from "./types";
 
 const day = { start: 540, end: 1140 };
@@ -66,6 +66,12 @@ describe("saisie", () => {
   it("un faux JPEG est reconnu à son contenu", () => {
     expect(sniffPhoto(new TextEncoder().encode("<script>alert(1)</script>"))).toBeNull();
     expect(sniffPhoto(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))?.ext).toBe("jpg");
+  });
+  it("une vidéo est reconnue à son contenu", () => {
+    const ascii = (s: string) => new TextEncoder().encode(s);
+    expect(sniffVideo(ascii("\0\0\0 ftypisom"))?.ext).toBe("mp4");
+    expect(sniffVideo(ascii("\0\0\0 ftypqt  "))?.ext).toBe("mov");
+    expect(sniffVideo(ascii("<html></html>"))).toBeNull();
   });
   it("photos", () => {
     expect(photoError({ type: "application/pdf", size: 1 })).toBe("type");

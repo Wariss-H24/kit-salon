@@ -105,6 +105,14 @@ describe("accès", () => {
   });
 });
 
+describe("script de l'étape 4", () => {
+  it("s'applique, et garde les photos non publiées hors du public", async () => {
+    await db.exec(readFileSync("supabase/03-photos.sql", "utf8"));
+    const { rows } = await db.query("select public from storage.buckets where id = 'works-private'");
+    expect(rows).toEqual([{ public: false }]);
+  });
+});
+
 describe("limite des envois", () => {
   it("bloque au-delà du maximum, par clé, et reste fermée au public", async () => {
     await db.exec(readFileSync("supabase/02-limites.sql", "utf8"));

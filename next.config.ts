@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : null;
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/works/**" }] : [],
+  },
   // Photo réduite par le navigateur (4 Mo au plus) et champs du formulaire.
   experimental: { serverActions: { bodySizeLimit: "4400kb" } },
   turbopack: { root: __dirname },

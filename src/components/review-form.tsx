@@ -2,29 +2,48 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { getDict, href } from "@/i18n";
+import { submitReview, type ReviewResult } from "@/lib/booking-actions";
 import { formatLongDate } from "@/lib/format";
+import { shrinkPhoto } from "@/lib/photo";
 import type { Appointment, Lang } from "@/lib/types";
 import { LangSwitch } from "./nav";
 import { PhotoInput } from "./photo-input";
-import { btn, ButtonLink, DemoNote, Icon } from "./ui";
-
-const STAR = "M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z";
+import { STAR } from "./stars";
+import { btn, ButtonLink, Icon } from "./ui";
 
 export function ReviewForm({ lang, appointment }: { lang: Lang; appointment: Appointment }) {
   const t = getDict(lang);
   const { service } = appointment;
   const [rating, setRating] = useState(0);
-  const [errors, setErrors] = useState<{ rating?: string; comment?: string }>({});
+  const [errors, setErrors] = useState<{ rating?: string; comment?: string; form?: string }>({});
   const [sent, setSent] = useState(false);
+  const [busy, startSending] = useTransition();
 
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const comment = String(new FormData(e.currentTarget).get("comment")).trim();
+    const data = new FormData(e.currentTarget);
+    const comment = String(data.get("comment")).trim();
     const found = { ...(rating ? {} : { rating: t.review.missing }), ...(comment ? {} : { comment: t.review.missingComment }) };
     setErrors(found);
-    if (!Object.keys(found).length) setSent(true); // Étape 4 : envoi au serveur.
+    if (Object.keys(found).length) return;
+    startSending(async () => {
+      let result: ReviewResult;
+      try {
+        const photo = data.get("photo");
+        if (photo instanceof File && photo.size > 0) {
+          const small = await shrinkPhoto(photo).catch(() => null);
+          if (!small) return setErrors({ form: t.book.errors.photoType });
+          data.set("photo", small, "photo.jpg");
+        } else data.delete("photo");
+        result = await submitReview(appointment.token, data);
+      } catch {
+        result = { ok: false, error: "generic" };
+      }
+      if (result.ok) setSent(true);
+      else setErrors({ form: result.error === "unavailable" ? t.review.unavailable : t.book.errors[result.error] });
+    });
   }
 
   if (sent) {
@@ -32,7 +51,6 @@ export function ReviewForm({ lang, appointment }: { lang: Lang; appointment: App
       <div className="wrap flex max-w-140 flex-1 flex-col justify-center gap-4 py-16 text-center" role="status">
         <h1 className="text-4xl">{t.review.thanks}</h1>
         <p className="text-muted">{t.review.moderation}</p>
-        <DemoNote label={t.demo.label}>{t.demo.review}</DemoNote>
         <ButtonLink href={href(lang, "/")} variant="dark">{t.notFound.home}</ButtonLink>
       </div>
     );
@@ -69,10 +87,11 @@ export function ReviewForm({ lang, appointment }: { lang: Lang; appointment: App
           <p id="e-comment" role="alert" className="text-sm text-danger">{errors.comment}</p>
         </div>
         <PhotoInput lang={lang} label={t.review.photo} />
-        <span className="text-sm text-muted">{t.review.moderation}</span>
+        <span className="text-sm text-muted">{t.review.moderation} {t.review.display}</span>
+        {errors.form && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-medium text-danger">{errors.form}</p>}
       </div>
       <div className="sticky bottom-0 border-t border-line bg-paper px-5 pt-3.5 pb-[max(22px,env(safe-area-inset-bottom))] md:static md:border-0 md:bg-white">
-        <button type="submit" className={`${btn()} w-full`}>{t.review.send}</button>
+        <button type="submit" disabled={busy} className={`${btn()} w-full disabled:opacity-60`}>{busy ? t.review.sending : t.review.send}</button>
       </div>
     </form>
   );

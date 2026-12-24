@@ -35,7 +35,10 @@ export default async function Agenda({ params, searchParams }: LangParams & { se
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between pt-5">
         <h1 className="text-[32px]">{t.nav.agenda}</h1>
-        <LangSwitch lang={lang} className="md:hidden" />
+        <div className="flex items-center gap-3">
+          <Link href={href(lang, "/salone/orari")} className="py-2 text-[15px] font-medium underline">{dict.footer.hours}</Link>
+          <LangSwitch lang={lang} className="md:hidden" />
+        </div>
       </div>
       <div className="flex items-center justify-between">
         <h2 className="text-[21px]">{formatMonth(dict, day)}</h2>

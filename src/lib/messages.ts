@@ -5,7 +5,7 @@ import { formatLongDate } from "./format";
 import type { Lang, Localized } from "./types";
 
 /** Messages destinés à la cliente, dans la langue de sa demande. */
-export type ClientEvent = "accepted" | "declined" | "proposed" | "cancelled" | "reminder";
+export type ClientEvent = "accepted" | "declined" | "proposed" | "cancelled" | "done" | "reminder";
 export interface MessageData { lang: Lang; client: string; service: Localized; date: string; start: number; token: string }
 
 export const siteUrl = (path: string) => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "") + path;
@@ -16,12 +16,14 @@ export function clientMessage(event: ClientEvent, m: MessageData): string {
   const when = formatLongDate(getDict(m.lang), m.date).toLowerCase();
   const time = formatTime(m.start);
   const link = trackingUrl(m.lang, m.token);
+  const review = siteUrl(href(m.lang, `/recensione/${m.token}`));
   const texts: Record<Lang, Record<ClientEvent, string>> = {
     it: {
       accepted: `Ciao ${m.client}! Il tuo appuntamento è confermato: ${service}, ${when} alle ${time}. Per spostarlo o annullarlo: ${link}`,
       declined: `Ciao ${m.client}, purtroppo non posso accettare la richiesta: ${service}, ${when} alle ${time}. Puoi scegliere un altro orario qui: ${siteUrl("/prenota")}`,
       proposed: `Ciao ${m.client}, per ${service} posso proporti ${when} alle ${time}. Per accettare o scegliere un altro orario: ${link}`,
       cancelled: `Ciao ${m.client}, devo annullare il tuo appuntamento: ${service}, ${when} alle ${time}. Mi dispiace. Puoi scegliere un altro orario qui: ${siteUrl("/prenota")}`,
+      done: `Ciao ${m.client}, grazie per la tua visita! Se ti va, puoi lasciare una recensione qui: ${review}`,
       reminder: `Ciao ${m.client}, ti ricordo l’appuntamento di domani: ${service}, ${when} alle ${time}. Per spostarlo o annullarlo: ${link}`,
     },
     fr: {
@@ -29,6 +31,7 @@ export function clientMessage(event: ClientEvent, m: MessageData): string {
       declined: `Bonjour ${m.client}, je ne peux malheureusement pas accepter la demande : ${service}, ${when} à ${time}. Vous pouvez choisir un autre créneau ici : ${siteUrl("/fr/prenota")}`,
       proposed: `Bonjour ${m.client}, pour ${service}, je peux vous proposer ${when} à ${time}. Pour accepter ou choisir une autre heure : ${link}`,
       cancelled: `Bonjour ${m.client}, je dois annuler votre rendez-vous : ${service}, ${when} à ${time}. J’en suis désolée. Vous pouvez choisir un autre créneau ici : ${siteUrl("/fr/prenota")}`,
+      done: `Bonjour ${m.client}, merci de votre visite ! Si vous le souhaitez, vous pouvez laisser un avis ici : ${review}`,
       reminder: `Bonjour ${m.client}, je vous rappelle votre rendez-vous de demain : ${service}, ${when} à ${time}. Pour le déplacer ou l’annuler : ${link}`,
     },
   };

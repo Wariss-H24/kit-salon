@@ -17,7 +17,7 @@ export default async function Works({ params }: LangParams) {
   return (
     <div className="wrap">
       <PageTitle title={t.works.title} intro={t.works.intro} action={<LangSwitch lang={lang} className="md:hidden" />} />
-      <p className="mt-2 text-sm text-muted">{t.sampleImages}</p>
+      {works.some((w) => w.image.startsWith("/")) && <p className="mt-2 text-sm text-muted">{t.sampleImages}</p>}
       <WorkGallery lang={lang} works={works} services={services} />
     </div>
   );

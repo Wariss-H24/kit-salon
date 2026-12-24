@@ -27,7 +27,7 @@ export const demoServices: Service[] = [
 ];
 
 const work = (id: string, serviceId: string, category: Category, it: string, fr: string, image: string): Work => ({
-  id, serviceId, category, title: { it, fr }, image: img(image),
+  id, serviceId, category, title: { it, fr }, image: img(image), video: null,
 });
 
 export const demoWorks: Work[] = [

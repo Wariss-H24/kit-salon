@@ -50,7 +50,7 @@ export function MyRequests({ lang }: { lang: Lang }) {
           </div>
         )}
         {a.status === "proposed" && <ButtonLink href={url} variant="sand" small>{t.mine.see}</ButtonLink>}
-        {a.status === "done" && <ButtonLink href={href(lang, `/recensione/${a.token}`)} variant="sand" small>{t.mine.review}</ButtonLink>}
+        {a.status === "done" && !a.reviewed && <ButtonLink href={href(lang, `/recensione/${a.token}`)} variant="sand" small>{t.mine.review}</ButtonLink>}
       </article>
     );
   };

@@ -11,12 +11,24 @@ export interface Service {
   image: string;
 }
 
+export interface Review {
+  id: string;
+  name: string;
+  service: Localized;
+  rating: number;
+  comment: string;
+  reply: string | null;
+  photo: string | null;
+}
+
 export interface Work {
   id: string;
   serviceId: string | null;
   category: Category;
   title: Localized;
+  /** Photo, ou image fixe d'une vidéo. */
   image: string;
+  video: string | null;
 }
 
 /** Heures locales du salon, en minutes depuis minuit. */
@@ -57,6 +69,8 @@ export interface Appointment {
   service: { id: string | null; name: Localized; image: string; minutes: number; priceCents: number };
   /** Faux quand une demande sans réponse ne retient plus le créneau. */
   held: boolean;
+  /** Un avis a déjà été laissé. */
+  reviewed: boolean;
   date: string;
   start: number;
   proposed?: { date: string; start: number };

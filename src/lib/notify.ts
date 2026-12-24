@@ -13,10 +13,10 @@ import type { Localized } from "./types";
  * D'ici là, le salon envoie lui-même le message depuis WhatsApp.
  */
 
-export type SalonEvent = "new" | "moved" | "cancelled" | "accepted";
+export type SalonEvent = "new" | "moved" | "cancelled" | "accepted" | "review";
 const titles = {
-  fr: { new: "Nouvelle demande", moved: "Demande déplacée", cancelled: "Annulation par la cliente", accepted: "Proposition acceptée" },
-  it: { new: "Nuova richiesta", moved: "Richiesta spostata", cancelled: "Annullamento della cliente", accepted: "Proposta accettata" },
+  fr: { new: "Nouvelle demande", moved: "Demande déplacée", cancelled: "Annulation par la cliente", accepted: "Proposition acceptée", review: "Nouvel avis à valider" },
+  it: { new: "Nuova richiesta", moved: "Richiesta spostata", cancelled: "Annullamento della cliente", accepted: "Proposta accettata", review: "Nuova recensione da approvare" },
 };
 const open = { fr: "Voir dans l’espace du salon", it: "Apri nello spazio del salone" };
 
@@ -40,7 +40,7 @@ export async function emailSalon(event: SalonEvent, a: { id: string; client: str
         from: `${salon.name} <${from || "onboarding@resend.dev"}>`,
         to: [to],
         subject: `${titles[lang][event]} : ${clean(a.client)}, ${when}`,
-        text: `${titles[lang][event]}\n\n${clean(a.client)}\n${a.service[lang]}\n${when}\n\n${open[lang]} : ${siteUrl(href(lang, `/salone/agenda/${a.id}`))}`,
+        text: `${titles[lang][event]}\n\n${clean(a.client)}\n${a.service[lang]}\n${when}\n\n${open[lang]} : ${siteUrl(href(lang, event === "review" ? "/salone/recensioni" : `/salone/agenda/${a.id}`))}`,
       }),
     });
     if (!res.ok) console.error(`E-mail au salon refusé : code ${res.status}`);

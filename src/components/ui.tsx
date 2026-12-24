@@ -17,6 +17,7 @@ const icons = {
   clock: "M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
   close: "M6 6l12 12M18 6L6 18",
   bell: "M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4",
+  star: "M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z",
   plus: "M12 5v14M5 12h14",
   pencil: "M4 20h4L19 9l-4-4L4 16z",
 } as const;
@@ -69,14 +70,6 @@ const statusColors: Record<Status, string> = {
 };
 export function StatusBadge({ status, label }: { status: Status; label: string }) {
   return <span className={`self-start rounded-lg px-2.5 py-1 text-[13px] font-semibold ${statusColors[status]}`}>{label}</span>;
-}
-
-export function DemoNote({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <p className="rounded-2xl border border-dashed border-[#b9adb2] bg-sand px-4 py-3 text-sm">
-      <b>{label}.</b> {children}
-    </p>
-  );
 }
 
 /** Information que le salon doit encore fournir. */

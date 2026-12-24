@@ -2,8 +2,10 @@ import "server-only";
 import { connection } from "next/server";
 import { bookingRules } from "@/config/salon";
 import { addDays, salonNow } from "./dates";
+import { adminClient } from "./supabase/admin";
 import { publicClient } from "./supabase/clients";
-import type { Availability, Busy, Category, Service, WeekHours, Work } from "./types";
+import { supabaseUrl } from "./supabase/env";
+import type { Availability, Busy, Category, Review, Service, WeekHours, Work } from "./types";
 
 /** Lecture des données publiques. */
 export interface ServiceRow {
@@ -27,18 +29,41 @@ export async function getServices(): Promise<Service[]> {
   return rows.map(toService);
 }
 
-interface WorkRow { id: string; service_id: string | null; category: Category; title_it: string; title_fr: string; media: string; featured: boolean }
-async function loadWorks() {
-  return must(await publicClient().from("works").select("id, service_id, category, title_it, title_fr, media, featured").order("position").order("created_at").overrideTypes<WorkRow[]>());
+export interface WorkRow {
+  id: string; service_id: string | null; category: Category; title_it: string; title_fr: string;
+  media: string; media_type: "image" | "video"; poster: string | null; featured: boolean;
 }
+export const WORK_COLUMNS = "id, service_id, category, title_it, title_fr, media, media_type, poster, featured";
+
+/** Les exemples commencent par « / » ; les vraies photos sont dans Supabase. */
+export const isDemoMedia = (path: string) => path.startsWith("/");
+const publicMedia = (path: string) => (isDemoMedia(path) ? path : `${supabaseUrl()}/storage/v1/object/public/works/${path}`);
+
+const loadWorks = async () =>
+  must(await publicClient().from("works").select(WORK_COLUMNS).order("created_at", { ascending: false }).order("position").overrideTypes<WorkRow[]>());
 const toWork = (r: WorkRow): Work => ({
-  id: r.id, serviceId: r.service_id, category: r.category, title: { it: r.title_it, fr: r.title_fr }, image: r.media,
+  id: r.id, serviceId: r.service_id, category: r.category, title: { it: r.title_it, fr: r.title_fr },
+  image: publicMedia(r.media_type === "video" ? (r.poster ?? "/demo/brun.jpg") : r.media),
+  video: r.media_type === "video" ? publicMedia(r.media) : null,
 });
 export const getWorks = async () => (await loadWorks()).map(toWork);
+/** Accueil : les dernières réalisations du salon, complétées par les exemples s'il en reste. */
 export async function getFeaturedWorks(): Promise<Work[]> {
   const rows = await loadWorks();
-  const featured = rows.filter((r) => r.featured);
-  return (featured.length ? featured : rows).slice(0, 4).map(toWork);
+  const real = rows.filter((r) => !isDemoMedia(r.media));
+  return [...real, ...rows.filter((r) => isDemoMedia(r.media) && r.featured)].slice(0, 4).map(toWork);
+}
+
+/** Avis validés par le salon. */
+export async function getReviews(): Promise<Review[]> {
+  const db = adminClient(false);
+  const rows = must(await db.from("reviews").select("id, display_name, service_name_it, service_name_fr, rating, comment, reply, photo_path")
+    .eq("status", "visible").order("created_at", { ascending: false }).limit(12)
+    .overrideTypes<{ id: string; display_name: string; service_name_it: string; service_name_fr: string; rating: number; comment: string; reply: string | null; photo_path: string | null }[]>());
+  return Promise.all(rows.map(async (r) => ({
+    id: r.id, name: r.display_name, service: { it: r.service_name_it, fr: r.service_name_fr }, rating: r.rating, comment: r.comment, reply: r.reply,
+    photo: r.photo_path ? ((await db.storage.from("reviews").createSignedUrl(r.photo_path, 7 * 86_400)).data?.signedUrl ?? null) : null,
+  })));
 }
 
 export async function getHours(db = publicClient()): Promise<WeekHours> {
