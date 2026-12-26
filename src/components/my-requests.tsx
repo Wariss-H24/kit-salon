@@ -9,6 +9,7 @@ import { formatTime } from "@/lib/dates";
 import { formatShortDate } from "@/lib/format";
 import { forgetMine, readMine } from "@/lib/mine";
 import type { Appointment, Lang } from "@/lib/types";
+import { FindRequest } from "./find-request";
 import { btn, ButtonLink, StatusBadge } from "./ui";
 
 export function MyRequests({ lang }: { lang: Lang }) {
@@ -22,12 +23,13 @@ export function MyRequests({ lang }: { lang: Lang }) {
   }, []);
 
   if (list === "loading") return <p className="mt-6 text-muted" role="status">{t.mine.loading}</p>;
-  if (list === "error") return <p className="mt-6 text-danger" role="alert">{t.book.errors.generic}</p>;
+  if (list === "error") return <p className="mt-6 text-danger" role="alert">{t.mine.failed}</p>;
   if (!list.length) {
     return (
       <div className="mt-6 flex max-w-140 flex-col gap-4">
         <p><b className="block">{t.mine.empty}</b><span className="text-muted">{t.mine.emptyText}</span></p>
         <ButtonLink href={href(lang, "/prenota")}>{t.home.cta}</ButtonLink>
+        <FindRequest lang={lang} />
       </div>
     );
   }
@@ -63,6 +65,7 @@ export function MyRequests({ lang }: { lang: Lang }) {
       {closed.map(card)}
       <p className="mt-2 text-sm text-muted">{t.mine.onDevice}</p>
       <button type="button" onClick={() => { forgetMine(); setList([]); }} className={btn("outline", true)}>{t.mine.forget}</button>
+      <FindRequest lang={lang} />
     </div>
   );
 }

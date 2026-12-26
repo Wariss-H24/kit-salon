@@ -1,4 +1,5 @@
 import "server-only";
+import { accessCode } from "./code";
 import { adminClient } from "./supabase/admin";
 import type { Appointment, Localized, Status } from "./types";
 
@@ -27,6 +28,7 @@ export const serviceName = (r: RequestRow): Localized => ({ it: r.service_name_i
 
 export const toAppointment = (r: RequestRow): Appointment => ({
   token: r.token,
+  code: accessCode(r.token),
   status: r.status,
   service: { id: r.service_id, name: serviceName(r), image: r.service_image ?? "/demo/brun.jpg", minutes: r.end_min - r.start_min, priceCents: r.price_cents ?? 0 },
   date: r.day,

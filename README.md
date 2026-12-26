@@ -13,6 +13,7 @@ Site vitrine et prise de rendez-vous pour un salon tenu par une seule personne e
 - Prestations et prix, réalisations en photo et vidéo, avis validés par le salon
 - Réservation en trois étapes : prestation, créneau, coordonnées, avec photo d'inspiration facultative
 - Lien de suivi secret, sans compte : déplacer, annuler, accepter un autre horaire, effacer ses données
+- Code court à saisir avec son numéro pour retrouver une réservation sur un autre téléphone
 - Avis possible après le rendez-vous
 
 **Côté salon** (`/salone`, avec connexion)
@@ -107,6 +108,7 @@ scripts/            démonstration, accès, contrôle du site en ligne
 - **Pas de double réservation.** Une contrainte d'exclusion PostgreSQL refuse deux rendez-vous qui se chevauchent, même demandés au même instant. Une demande en attente retient son créneau 24 heures.
 - **Heure du salon.** Tous les calculs se font en `Europe/Rome`, quel que soit le fuseau du visiteur ou du serveur.
 - **Vitesse.** Les pages vitrines sont préparées à l'avance et renouvelées au plus toutes les 5 minutes, ou dès que le salon modifie ses données. Les disponibilités ne sont jamais mises en cache. Les fonctions tournent à Francfort, près de la base : si la base change de région, adapter `vercel.json`.
+- **Changement de téléphone.** Le code de réservation est calculé à partir du lien secret (`src/lib/code.ts`) : il n'est pas enregistré. Le numéro seul n'ouvre rien, chaque code n'ouvre qu'une demande, et les essais sont limités.
 - **Langues.** L'italien n'a pas de préfixe, le français vit sous `/fr`.
 
 ## Sécurité et vie privée

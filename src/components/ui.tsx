@@ -91,3 +91,14 @@ export function ButtonLink({ href, variant, small, className = "", children }: {
 }) {
   return <Link href={href} className={`${btn(variant, small)} ${className}`}>{children}</Link>;
 }
+
+/** Champ de formulaire avec son message d'erreur. */
+export function Field({ label, name, error, ...input }: { label: string; name: string; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={`f-${name}`} className="text-sm font-semibold">{label}</label>
+      <input id={`f-${name}`} name={name} required aria-invalid={!!error} aria-describedby={error ? `e-${name}` : undefined} className="input h-13" {...input} />
+      {error && <p id={`e-${name}`} role="alert" className="text-sm text-danger">{error}</p>}
+    </div>
+  );
+}

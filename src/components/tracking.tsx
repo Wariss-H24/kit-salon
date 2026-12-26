@@ -11,6 +11,7 @@ import { formatDuration, formatLongDate, formatPrice } from "@/lib/format";
 import { forgetOne, rememberMine } from "@/lib/mine";
 import { whatsappUrl } from "@/lib/phone";
 import type { Appointment, Availability, Lang } from "@/lib/types";
+import { KeepAccess } from "./keep-access";
 import { DayPicker, TimePicker } from "./slot-picker";
 import { btn, ButtonLink, Icon, StatusBadge } from "./ui";
 
@@ -29,7 +30,6 @@ export function Tracking({ lang, appointment: a, availability, initialPanel }: {
   const [day, setDay] = useState<string | null>(null);
   const [start, setStart] = useState<number | null>(null);
   const [error, setError] = useState<string>();
-  const [copied, setCopied] = useState(false);
   const [busy, run] = useTransition();
   useEffect(() => rememberMine(a.token), [a.token]);
 
@@ -116,11 +116,7 @@ export function Tracking({ lang, appointment: a, availability, initialPanel }: {
           </a>
         )}
       </article>
-      <p className="text-sm text-muted">{t.track.keepLink}</p>
-      <button type="button" className={btn("outline", true)}
-        onClick={() => navigator.clipboard?.writeText(window.location.href.split("?")[0]!).then(() => setCopied(true), () => {})}>
-        <span role="status">{copied ? t.track.copied : t.track.copy}</span>
-      </button>
+      <KeepAccess lang={lang} code={a.code} token={a.token} />
       {!active && (
         <div className="mt-2 flex flex-col gap-2.5 border-t border-line pt-4">
           <p className="text-sm text-muted">{t.track.eraseHelp}</p>

@@ -64,6 +64,8 @@ export type Status = "pending" | "accepted" | "declined" | "proposed" | "cancell
 /** Ce que la cliente voit avec son lien secret. */
 export interface Appointment {
   token: string;
+  /** Code court à saisir avec le numéro sur un autre téléphone. */
+  code: string;
   status: Status;
   /** Copie de la prestation au moment de la demande. */
   service: { id: string | null; name: Localized; image: string; minutes: number; priceCents: number };

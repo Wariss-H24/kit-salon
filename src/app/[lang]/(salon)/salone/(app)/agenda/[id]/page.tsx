@@ -35,8 +35,11 @@ export default async function EntryPage({ params }: Props) {
   // Adresse valable 10 minutes : la photo n'est jamais publique.
   const photo = e.photo ? (await db.storage.from("inspirations").createSignedUrl(e.photo, 600)).data?.signedUrl : undefined;
   const event = (["accepted", "declined", "proposed", "cancelled", "done"] as ClientEvent[]).find((x) => x === e.status);
-  const message = event && e.phone && e.client && e.service
-    ? whatsappUrl(e.phone, clientMessage(event, { lang: e.lang, client: e.client, service: e.service, ...own, token: e.token })) : null;
+  const write = (x: ClientEvent) => (e.phone && e.client && e.service
+    ? whatsappUrl(e.phone, clientMessage(x, { lang: e.lang, client: e.client, service: e.service, ...own, token: e.token })) : null);
+  const message = event && write(event);
+  // Cliente qui a changé de téléphone et perdu son code.
+  const resend = open || e.status === "accepted" ? write("link") : null;
   const agenda = href(lang, `/salone/agenda?giorno=${e.date}`);
   const when = `${formatLongDate(dict, e.date)}, ${dict.book.fromTo(formatTime(e.start), formatTime(e.end))}`;
 
@@ -71,6 +74,12 @@ export default async function EntryPage({ params }: Props) {
       {e.kind === "appointment" && (e.phone
         ? <a href={whatsappUrl(e.phone)} target="_blank" rel="noreferrer" className={btn("sand")}><Icon name="message" />{e.phone}</a>
         : <p className="text-sm text-muted">{t.noPhone}</p>)}
+      {resend && (
+        <div className="flex flex-col gap-2">
+          <a href={resend} target="_blank" rel="noreferrer" className={btn("outline", true)}>{t.resend}</a>
+          <p className="text-sm text-muted">{t.resendHelp}</p>
+        </div>
+      )}
 
       {message && e.client && (
         <div className="flex flex-col gap-2 rounded-2xl bg-[#e4f1ea] p-4 text-[#1c5a3f]">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bookableDays, slotsForDay } from "./availability";
+import { accessCode, readCode } from "./code";
 import { addDays, daysInMonth, salonNow, weekday } from "./dates";
 import { normalizePhone, whatsappUrl } from "./phone";
 import { photoError, sniffPhoto, sniffVideo } from "./photo";
@@ -77,5 +78,19 @@ describe("saisie", () => {
     expect(photoError({ type: "application/pdf", size: 1 })).toBe("type");
     expect(photoError({ type: "image/png", size: 21e6 })).toBe("size");
     expect(photoError({ type: "image/png", size: 1e6 })).toBeNull();
+  });
+});
+
+describe("code de réservation", () => {
+  const token = "a".repeat(64);
+  it("reste le même pour une demande et change d'une demande à l'autre", () => {
+    expect(accessCode(token)).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
+    expect(accessCode(token)).toBe(accessCode(token));
+    expect(new Set(Array.from({ length: 500 }, (_, i) => accessCode(String(i)))).size).toBe(500);
+  });
+  it("se relit malgré les minuscules, les espaces ou un tiret oublié", () => {
+    const code = accessCode(token);
+    for (const v of [code, code.toLowerCase(), code.replace("-", ""), ` ${code.replace("-", " ")} `]) expect(readCode(v)).toBe(code);
+    for (const v of ["", "K7M4", "K7M4-P2XR9", "K7M4-P2X!"]) expect(readCode(v)).toBeNull();
   });
 });

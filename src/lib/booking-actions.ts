@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { bookingRules } from "@/config/salon";
 import { isLang } from "@/i18n";
 import { slotsForDay } from "./availability";
+import { accessCode, readCode } from "./code";
 import { getAvailability, getServices } from "./data";
 import { salonNow } from "./dates";
 import { eraseAppointments } from "./erase";
@@ -19,7 +20,8 @@ import type { Appointment } from "./types";
 
 export type BookingError = "name" | "phone" | "slot" | "taken" | "photoType" | "tooMany" | "generic";
 export type ReviewResult = { ok: true } | { ok: false; error: "unavailable" | "photoType" | "tooMany" | "generic" };
-export type BookingResult = { ok: true; token: string } | { ok: false; error: BookingError };
+export type BookingResult = { ok: true; token: string; code: string } | { ok: false; error: BookingError };
+export type FindResult = { ok: true; token: string } | { ok: false; error: "code" | "notFound" | "tooMany" | "generic" };
 export type ChangeResult = { ok: true } | { ok: false; error: "taken" | "changed" | "tooMany" | "generic" };
 
 const TAKEN = "23P01";
@@ -84,7 +86,7 @@ export async function submitBooking(rawLang: string, f: FormData): Promise<Booki
       throw new Error(error.message);
     }
     after(() => emailSalon("new", { id: data.id, client: name, service: service.name, date: day, start }));
-    return { ok: true, token: data.token };
+    return { ok: true, token: data.token, code: accessCode(data.token) };
   } catch (e) {
     console.error("Demande non enregistrée :", e instanceof Error ? e.message : "erreur");
     return no("generic");
@@ -94,6 +96,25 @@ export async function submitBooking(rawLang: string, f: FormData): Promise<Booki
 /** Demandes gardées sur l'appareil de la cliente. */
 export async function loadMine(tokens: string[]): Promise<Appointment[]> {
   return Array.isArray(tokens) ? (await findRequests(tokens)).map(toAppointment) : [];
+}
+
+/** Autre téléphone : le numéro ET le code ouvrent une seule demande. Le numéro seul ne révèle rien. */
+export async function findByCode(rawPhone: string, rawCode: string): Promise<FindResult> {
+  try {
+    const phone = typeof rawPhone === "string" && rawPhone.length <= 40 ? normalizePhone(rawPhone) : null;
+    const code = typeof rawCode === "string" && rawCode.length <= 40 ? readCode(rawCode) : null;
+    if (!code) return { ok: false, error: "code" };
+    if (!phone) return { ok: false, error: "notFound" };
+    if (!(await allowed("find", 7, 900))) return { ok: false, error: "tooMany" };
+    const { data, error } = await adminClient().from("appointments").select("token").eq("kind", "appointment").eq("client_phone", phone)
+      .order("created_at", { ascending: false }).limit(200).overrideTypes<{ token: string }[]>();
+    if (error) throw new Error(error.message);
+    const match = data.find((r) => accessCode(r.token) === code);
+    return match ? { ok: true, token: match.token } : { ok: false, error: "notFound" };
+  } catch (e) {
+    console.error("Recherche impossible :", e instanceof Error ? e.message : "erreur");
+    return { ok: false, error: "generic" };
+  }
 }
 
 /** Étapes communes : retrouver la demande, vérifier son état, enregistrer, prévenir le salon. */

@@ -13,10 +13,11 @@ import { rememberMine } from "@/lib/mine";
 import { normalizePhone } from "@/lib/phone";
 import { shrinkPhoto } from "@/lib/photo";
 import type { Availability, Lang, Service } from "@/lib/types";
+import { KeepAccess } from "./keep-access";
 import { LangSwitch } from "./nav";
 import { PhotoInput } from "./photo-input";
 import { DayPicker, TimePicker } from "./slot-picker";
-import { btn, ButtonLink, Icon, StatusBadge } from "./ui";
+import { btn, ButtonLink, Field, Icon, StatusBadge } from "./ui";
 
 const FIRST_SHOWN = ["trecce", "colore", "extension-tessitura", "gel", "trattamento-viso", "trucco"];
 type Errors = { name?: string; phone?: string; slot?: string; form?: string };
@@ -30,7 +31,7 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
   const params = useSearchParams();
   const [showAll, setShowAll] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [sent, setSent] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ token: string; code: string } | null>(null);
   const [busy, startSending] = useTransition();
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
@@ -90,7 +91,7 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
       }
       if (result.ok) {
         rememberMine(result.token);
-        return setSent(result.token);
+        return setSent({ token: result.token, code: result.code });
       }
       if (result.error === "taken" || result.error === "slot") {
         // Retour au choix de l'heure, avec le calendrier à jour.
@@ -109,7 +110,7 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
       <div className="flex flex-1 flex-col md:mx-auto md:mt-13 md:w-140 md:overflow-hidden md:rounded-3xl md:bg-white md:shadow-soft">
         <div className="relative h-[240px] shrink-0"><Image src={service.image} alt="" fill sizes="(min-width: 768px) 560px, 100vw" className="object-cover" /></div>
         <div className="flex flex-1 flex-col gap-3.5 px-5 pt-7 pb-6 md:p-7" role="status">
-          <svg viewBox="0 0 64 64" width="72" height="72" fill="none" aria-hidden="true" className="-mt-16 ml-auto text-white md:-mt-17">
+          <svg viewBox="0 0 64 64" width="72" height="72" fill="none" aria-hidden="true" className="relative -mt-16 ml-auto text-white md:-mt-17">
             <circle className="ring origin-center fill-accent stroke-paper md:stroke-white" cx="32" cy="32" r="30" strokeWidth="4" />
             <path className="draw" d="M20 33l9 9 16-18" pathLength={1} stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -121,8 +122,8 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
               <div key={k} className="flex justify-between gap-4 border-b border-line py-3"><dt className="text-muted">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
             ))}
           </dl>
-          <p className="text-sm text-muted">{t.track.keepLink}</p>
-          <ButtonLink href={href(lang, `/richiesta/${sent}`)} variant="dark" className="mt-auto">{t.sent.track}</ButtonLink>
+          <KeepAccess lang={lang} code={sent.code} token={sent.token} />
+          <ButtonLink href={href(lang, `/richiesta/${sent.token}`)} variant="dark" className="mt-auto">{t.sent.track}</ButtonLink>
         </div>
       </div>
     );
@@ -254,15 +255,5 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
         </div>
       )}
     </form>
-  );
-}
-
-function Field({ label, name, error, ...input }: { label: string; name: string; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={`f-${name}`} className="text-sm font-semibold">{label}</label>
-      <input id={`f-${name}`} name={name} required aria-invalid={!!error} aria-describedby={error ? `e-${name}` : undefined} className="input h-13" {...input} />
-      {error && <p id={`e-${name}`} role="alert" className="text-sm text-danger">{error}</p>}
-    </div>
   );
 }
