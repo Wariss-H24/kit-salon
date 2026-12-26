@@ -2,13 +2,13 @@ import { salon } from "@/config/salon";
 import { getDict, href } from "@/i18n";
 import { formatTime } from "./dates";
 import { formatLongDate } from "./format";
+import { siteUrl } from "./site";
 import type { Lang, Localized } from "./types";
 
 /** Messages destinés à la cliente, dans la langue de sa demande. */
 export type ClientEvent = "accepted" | "declined" | "proposed" | "cancelled" | "done" | "reminder";
 export interface MessageData { lang: Lang; client: string; service: Localized; date: string; start: number; token: string }
 
-export const siteUrl = (path: string) => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "") + path;
 export const trackingUrl = (lang: Lang, token: string) => siteUrl(href(lang, `/richiesta/${token}`));
 
 export function clientMessage(event: ClientEvent, m: MessageData): string {

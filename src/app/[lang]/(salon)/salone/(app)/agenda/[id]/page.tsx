@@ -12,7 +12,7 @@ import { clientMessage, type ClientEvent } from "@/lib/messages";
 import { pageLang, privateMeta } from "@/lib/page";
 import { whatsappUrl } from "@/lib/phone";
 import { getEntries, getEntry, requireAdmin } from "@/lib/salon";
-import { removeBlock, setStatus } from "@/lib/salon-actions";
+import { eraseClient, removeBlock, setStatus } from "@/lib/salon-actions";
 
 type Props = { params: Promise<{ lang: string; id: string }> };
 export const generateMetadata = async ({ params }: Props) => privateMeta(getDict(await pageLang(params)).salon.appointment);
@@ -96,6 +96,12 @@ export default async function EntryPage({ params }: Props) {
         {e.kind === "block" && <ActionButton action={removeBlock.bind(null, lang, e.id, e.date)} label={t.unblock} variant="danger" confirm={t.confirmUnblock} />}
         {!open && e.kind === "appointment" && <ButtonLink href={agenda} variant="dark">{t.seeAgenda}</ButtonLink>}
       </div>
+      {e.kind === "appointment" && (
+        <div className="flex flex-col gap-2.5 border-t border-line pt-4">
+          <p className="text-sm text-muted">{e.phone ? t.eraseHelp : t.eraseOneHelp}</p>
+          <ActionButton action={eraseClient.bind(null, lang, e.id)} label={e.phone ? t.erase : t.eraseOne} variant="danger" confirm={t.confirmErase} />
+        </div>
+      )}
     </div>
   );
 }

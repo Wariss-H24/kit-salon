@@ -21,7 +21,17 @@
 ## Vérifications
 
 - `npm test` : règles de créneaux, dates et saisies.
+- `npm run verifier -- https://adresse-du-site` : pages, accès au salon et base fermée au public (lecture seule).
 - `npm run typecheck` : cohérence du code et des traductions.
+
+## Mise en ligne (Vercel)
+
+1. Importer le dépôt GitHub dans Vercel.
+2. Recopier les valeurs de `.env.local` dans Settings > Environment Variables, sauf `NEXT_PUBLIC_SITE_URL` : y mettre l'adresse du site en ligne.
+3. Déployer, puis lancer `npm run verifier -- https://adresse-du-site`.
+4. Quand les vraies informations sont en place : `npm run demo:effacer`, puis `SITE_INDEXABLE=true` et redéployer.
+
+Pour installer la base sur un nouveau projet Supabase : lancer dans l'ordre les fichiers du dossier `supabase/`.
 
 ## Avancement
 

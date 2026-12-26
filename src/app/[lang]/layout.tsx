@@ -3,6 +3,7 @@ import { Bodoni_Moda, Figtree } from "next/font/google";
 import { salon } from "@/config/salon";
 import { getDict, langs } from "@/i18n";
 import { pageLang } from "@/lib/page";
+import { isIndexable, siteBase } from "@/lib/site";
 import "../globals.css";
 
 // Les polices sont copiées dans le site : aucune requête vers Google chez les visiteuses.
@@ -14,11 +15,12 @@ export const generateStaticParams = () => langs.map((lang) => ({ lang }));
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const t = getDict(await pageLang(params));
-  const indexable = process.env.SITE_INDEXABLE === "true";
+  const indexable = isIndexable();
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+    metadataBase: new URL(siteBase()),
     title: { default: salon.name, template: `%s | ${salon.name}` },
     description: t.metaDescription,
+    openGraph: { type: "website", siteName: salon.name, title: salon.name, description: t.metaDescription },
     robots: { index: indexable, follow: indexable },
   };
 }

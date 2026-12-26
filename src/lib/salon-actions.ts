@@ -7,7 +7,9 @@ import { getDict, href, isLang } from "@/i18n";
 import { slotsForDay } from "./availability";
 import { getAvailability } from "./data";
 import { isIsoDate } from "./dates";
+import { eraseAppointments } from "./erase";
 import { parsePrice, parseTime } from "./format";
+import { allowed } from "./limit";
 import { normalizePhone } from "./phone";
 import { getAllServices, getEntry, isUuid, requireAdmin } from "./salon";
 import { sessionClient } from "./supabase/clients";
@@ -30,6 +32,7 @@ function fail(f: FormData, error: string): FormState {
 export async function login(rawLang: string, _: FormState, f: FormData): Promise<FormState> {
   const lang = asLang(rawLang);
   const t = getDict(lang).salon.login;
+  if (!(await allowed("login", 10, 900))) return fail(f, t.tooMany);
   const db = await sessionClient();
   const { data, error } = await db.auth.signInWithPassword({ email: text(f, "email"), password: String(f.get("password") ?? "") });
   if (error) return fail(f, t.error);
@@ -105,6 +108,26 @@ export async function setStatus(rawLang: string, id: string, next: Status, _: Fo
   if (!data.length) return { error: e.generic };
   revalidatePath("/", "layout");
   return {};
+}
+
+/** Efface tout ce que le site garde sur une cliente : rendez-vous du même numéro, photos et avis. */
+export async function eraseClient(rawLang: string, id: string, _: FormState): Promise<FormState> {
+  const lang = asLang(rawLang);
+  const db = await requireAdmin(lang);
+  const generic = { error: getDict(lang).salon.errors.generic };
+  const entry = await getEntry(db, id);
+  if (!entry || entry.kind !== "appointment") return generic;
+  try {
+    const query = db.from("appointments").select("id, photo_path").eq("kind", "appointment");
+    const { data, error } = await (entry.phone ? query.eq("client_phone", entry.phone) : query.eq("id", id));
+    if (error) throw new Error(error.message);
+    await eraseAppointments(db, data);
+  } catch (e) {
+    console.error("Données non effacées :", e instanceof Error ? e.message : "erreur");
+    return generic;
+  }
+  revalidatePath("/", "layout");
+  redirect(href(lang, "/salone/agenda"));
 }
 
 export async function proposeTime(rawLang: string, id: string, day: string, start: number): Promise<FormState> {

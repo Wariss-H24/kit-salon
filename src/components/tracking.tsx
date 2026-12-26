@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { salon } from "@/config/salon";
 import { getDict, href } from "@/i18n";
-import { acceptProposal, cancelRequest, moveRequest, type ChangeResult } from "@/lib/booking-actions";
+import { acceptProposal, cancelRequest, eraseRequest, moveRequest, type ChangeResult } from "@/lib/booking-actions";
 import { formatTime } from "@/lib/dates";
 import { formatDuration, formatLongDate, formatPrice } from "@/lib/format";
-import { rememberMine } from "@/lib/mine";
+import { forgetOne, rememberMine } from "@/lib/mine";
 import { whatsappUrl } from "@/lib/phone";
 import type { Appointment, Availability, Lang } from "@/lib/types";
 import { DayPicker, TimePicker } from "./slot-picker";
@@ -43,6 +43,13 @@ export function Tracking({ lang, appointment: a, availability, initialPanel }: {
       setStart(null);
     }
     router.refresh();
+  });
+  const erase = () => run(async () => {
+    if (!window.confirm(t.track.eraseConfirm)) return;
+    const result = await eraseRequest(a.token).catch((): ChangeResult => ({ ok: false, error: "generic" }));
+    if (!result.ok) return setError(result.error === "changed" ? t.track.changed : t.book.errors[result.error]);
+    forgetOne(a.token);
+    router.replace(href(lang, "/appuntamenti"));
   });
   const at = (date: string, minutes: number) => `${formatLongDate(t, date)}, ${formatTime(minutes)}`;
   const rows = [
@@ -114,6 +121,12 @@ export function Tracking({ lang, appointment: a, availability, initialPanel }: {
         onClick={() => navigator.clipboard?.writeText(window.location.href.split("?")[0]!).then(() => setCopied(true), () => {})}>
         <span role="status">{copied ? t.track.copied : t.track.copy}</span>
       </button>
+      {!active && (
+        <div className="mt-2 flex flex-col gap-2.5 border-t border-line pt-4">
+          <p className="text-sm text-muted">{t.track.eraseHelp}</p>
+          <button type="button" disabled={busy} onClick={erase} className={`${btn("danger", true)} disabled:opacity-60`}>{t.track.erase}</button>
+        </div>
+      )}
     </div>
   );
 }

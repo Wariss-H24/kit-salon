@@ -3,7 +3,7 @@ import { salon } from "@/config/salon";
 import { getDict, href } from "@/i18n";
 import { formatTime } from "./dates";
 import { formatLongDate } from "./format";
-import { siteUrl } from "./messages";
+import { siteUrl } from "./site";
 import type { Localized } from "./types";
 
 /**

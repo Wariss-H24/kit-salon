@@ -14,6 +14,9 @@ export function rememberMine(token: string) {
     localStorage.setItem(KEY, JSON.stringify([token, ...readMine().filter((t) => t !== token)].slice(0, 20)));
   } catch { /* le lien reste utilisable */ }
 }
+export function forgetOne(token: string) {
+  try { localStorage.setItem(KEY, JSON.stringify(readMine().filter((t) => t !== token))); } catch { /* rien à effacer */ }
+}
 export function forgetMine() {
   try { localStorage.removeItem(KEY); } catch { /* rien à effacer */ }
 }

@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "verifier": "node --env-file=.env.local scripts/verifier.mjs",
     "demo:installer": "node --env-file=.env.local scripts/demo.mjs installer",
     "demo:effacer": "node --env-file=.env.local scripts/demo.mjs effacer",
     "salon:autoriser": "node --env-file=.env.local scripts/acces.mjs"

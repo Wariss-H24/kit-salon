@@ -1,13 +1,15 @@
 "use server";
 
-import { createHmac, randomUUID } from "node:crypto";
-import { headers } from "next/headers";
+import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { bookingRules } from "@/config/salon";
 import { isLang } from "@/i18n";
 import { slotsForDay } from "./availability";
 import { getAvailability, getServices } from "./data";
 import { salonNow } from "./dates";
+import { eraseAppointments } from "./erase";
+import { allowed } from "./limit";
 import { emailSalon, type SalonEvent } from "./notify";
 import { normalizePhone } from "./phone";
 import { sniffPhoto, UPLOAD_MAX_BYTES } from "./photo";
@@ -22,16 +24,6 @@ export type ChangeResult = { ok: true } | { ok: false; error: "taken" | "changed
 
 const TAKEN = "23P01";
 const holdUntil = () => new Date(Date.now() + bookingRules.pendingHoldHours * 3_600_000).toISOString();
-
-/** Limite par visiteur, à partir d'une empreinte : l'adresse IP n'est pas enregistrée. */
-async function allowed(action: string, max: number, seconds: number): Promise<boolean> {
-  const h = await headers();
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  const key = `${action}:${createHmac("sha256", process.env.SUPABASE_SECRET_KEY!).update(ip).digest("hex")}`;
-  const { data, error } = await adminClient().rpc("allow_request", { p_key: key, p_max: max, p_seconds: seconds });
-  if (error) throw new Error(`Limite des envois : ${error.message}`);
-  return data === true;
-}
 
 interface Photo { bytes: Uint8Array; type: string; path: string }
 async function readPhoto(f: FormData): Promise<Photo | null | "invalid"> {
@@ -155,6 +147,27 @@ export const moveRequest = async (token: string, day: string, start: number) =>
     if (typeof day !== "string" || !slotsForDay(a, day, minutes).some((s) => s.free && s.start === start)) return "taken";
     return { status: "pending", day, start_min: start, end_min: start + minutes, hold_expires_at: holdUntil(), ...NO_PROPOSAL };
   });
+
+/** La cliente efface elle-même une demande close, avec sa photo et son avis. */
+export async function eraseRequest(token: string): Promise<ChangeResult> {
+  try {
+    if (!isToken(token)) return { ok: false, error: "generic" };
+    if (!(await allowed("change", 20, 3600))) return { ok: false, error: "tooMany" };
+    const db = adminClient();
+    const { data, error } = await db.from("appointments").select("id, photo_path, status, day, start_min").eq("token", token).eq("kind", "appointment").maybeSingle();
+    if (error) throw new Error(error.message);
+    const { today, nowMinutes } = salonNow();
+    const past = data && (data.day < today || (data.day === today && data.start_min <= nowMinutes));
+    // Une demande en cours s'annule d'abord : le salon doit être prévenu.
+    if (!data || ["pending", "proposed"].includes(data.status) || (data.status === "accepted" && !past)) return { ok: false, error: "changed" };
+    await eraseAppointments(db, [data]);
+    revalidatePath("/", "layout"); // l'avis quitte aussi l'accueil
+    return { ok: true };
+  } catch (e) {
+    console.error("Demande non effacée :", e instanceof Error ? e.message : "erreur");
+    return { ok: false, error: "generic" };
+  }
+}
 
 /** Un seul avis par rendez-vous terminé. Il reste invisible jusqu'à la validation du salon. */
 export async function submitReview(token: string, f: FormData): Promise<ReviewResult> {

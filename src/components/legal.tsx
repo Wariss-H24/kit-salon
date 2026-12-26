@@ -21,11 +21,11 @@ const content: Record<Lang, Record<LegalPage, Section[]>> = {
     ],
     privacy: [
       { title: "Titolare del trattamento", body: [<Todo key="1">DA COMPLETARE: nome completo, indirizzo ed e-mail del titolare</Todo>] },
-      { title: "Dati raccolti", body: ["Per prenotare: nome, numero WhatsApp, servizio, giorno e ora. Facoltativi: una nota e una foto d’ispirazione.", "Per una recensione: voto, commento e foto facoltativa.", "Il sito non usa tracciamento pubblicitario."] },
+      { title: "Dati raccolti", body: ["Per prenotare: nome, numero WhatsApp, servizio, giorno e ora. Facoltativi: una nota e una foto d’ispirazione.", "Per una recensione: voto, commento e foto facoltativa.", "Contro gli abusi, il sito conserva per un giorno al massimo un’impronta cifrata dell’indirizzo IP, mai l’indirizzo stesso.", "Il sito non usa tracciamento pubblicitario. I link alle tue richieste sono salvati solo sul tuo dispositivo; i cookie servono solo all’accesso del salone."] },
       { title: "A cosa servono", body: ["A gestire la richiesta, l’appuntamento e la recensione.", <Todo key="1">DA COMPLETARE: base giuridica di ogni trattamento</Todo>] },
-      { title: "Chi può vederli", body: ["Il salone. I nomi, i numeri, le note e le foto d’ispirazione non sono mai pubblici.", <Todo key="1">DA COMPLETARE: elenco dei fornitori tecnici (hosting, database, e-mail) e luogo di conservazione</Todo>] },
+      { title: "Chi può vederli", body: ["Il salone. I nomi, i numeri, le note e le foto d’ispirazione non sono mai pubblici.", "Fornitori tecnici: Vercel (hosting), Supabase (database e foto), Resend (e-mail al salone).", <Todo key="1">DA COMPLETARE: luogo di conservazione e trasferimenti fuori dall’Unione europea</Todo>] },
       { title: "Durata di conservazione", body: [<Todo key="1">DA COMPLETARE: durata per ogni tipo di dato</Todo>] },
-      { title: "I tuoi diritti", body: [<Todo key="1">DA COMPLETARE: diritti, contatto per esercitarli e autorità di controllo</Todo>] },
+      { title: "I tuoi diritti", body: ["Quando una richiesta è chiusa, puoi cancellarla tu stessa dalla sua pagina personale, con la foto e la recensione. Anche il salone può cancellare tutti i tuoi dati.", <Todo key="1">DA COMPLETARE: diritti, contatto per esercitarli e autorità di controllo</Todo>] },
     ],
     legal: [
       { title: "Titolare del sito", body: [`Nome del salone: ${salon.name}`, <Todo key="1">DA COMPLETARE: nome completo della titolare e forma giuridica</Todo>, <>Indirizzo: {salon.address ?? <Todo>DA COMPLETARE</Todo>}</>, <>Partita IVA: {salon.vat ?? <Todo>DA COMPLETARE</Todo>}</>, <>E-mail o PEC: <Todo>DA COMPLETARE</Todo></>] },
@@ -42,11 +42,11 @@ const content: Record<Lang, Record<LegalPage, Section[]>> = {
     ],
     privacy: [
       { title: "Responsable du traitement", body: [<Todo key="1">À COMPLÉTER : nom complet, adresse et e-mail de la personne responsable</Todo>] },
-      { title: "Données recueillies", body: ["Pour réserver : prénom, numéro WhatsApp, prestation, jour et heure. Facultatifs : une précision et une photo d’inspiration.", "Pour un avis : note, commentaire et photo facultative.", "Le site n’utilise aucun suivi publicitaire."] },
+      { title: "Données recueillies", body: ["Pour réserver : prénom, numéro WhatsApp, prestation, jour et heure. Facultatifs : une précision et une photo d’inspiration.", "Pour un avis : note, commentaire et photo facultative.", "Contre les abus, le site garde un jour au plus une empreinte chiffrée de l’adresse IP, jamais l’adresse elle-même.", "Le site n’utilise aucun suivi publicitaire. Les liens vers vos demandes sont gardés uniquement sur votre appareil ; les cookies servent seulement à la connexion du salon."] },
       { title: "À quoi elles servent", body: ["À gérer la demande, le rendez-vous et l’avis.", <Todo key="1">À COMPLÉTER : base juridique de chaque traitement</Todo>] },
-      { title: "Qui peut les voir", body: ["Le salon. Les noms, numéros, précisions et photos d’inspiration ne sont jamais publics.", <Todo key="1">À COMPLÉTER : liste des prestataires techniques (hébergement, base de données, e-mail) et lieu de conservation</Todo>] },
+      { title: "Qui peut les voir", body: ["Le salon. Les noms, numéros, précisions et photos d’inspiration ne sont jamais publics.", "Prestataires techniques : Vercel (hébergement), Supabase (base de données et photos), Resend (e-mail au salon).", <Todo key="1">À COMPLÉTER : lieu de conservation et transferts hors de l’Union européenne</Todo>] },
       { title: "Durée de conservation", body: [<Todo key="1">À COMPLÉTER : durée pour chaque type de donnée</Todo>] },
-      { title: "Vos droits", body: [<Todo key="1">À COMPLÉTER : droits, contact pour les exercer et autorité de contrôle</Todo>] },
+      { title: "Vos droits", body: ["Quand une demande est close, vous pouvez l’effacer vous-même depuis sa page personnelle, avec la photo et l’avis. Le salon peut aussi effacer toutes vos données.", <Todo key="1">À COMPLÉTER : droits, contact pour les exercer et autorité de contrôle</Todo>] },
     ],
     legal: [
       { title: "Éditrice du site", body: [`Nom du salon : ${salon.name}`, <Todo key="1">À COMPLÉTER : nom complet de la propriétaire et forme juridique</Todo>, <>Adresse : {salon.address ?? <Todo>À COMPLÉTER</Todo>}</>, <>Partita IVA : {salon.vat ?? <Todo>À COMPLÉTER</Todo>}</>, <>E-mail ou PEC : <Todo>À COMPLÉTER</Todo></>] },
