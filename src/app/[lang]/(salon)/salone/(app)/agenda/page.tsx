@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LangSwitch } from "@/components/nav";
 import { ButtonLink, Icon } from "@/components/ui";
 import { getDict, href } from "@/i18n";
 import { getHours } from "@/lib/data";
@@ -37,7 +36,6 @@ export default async function Agenda({ params, searchParams }: LangParams & { se
         <h1 className="text-[32px]">{t.nav.agenda}</h1>
         <div className="flex items-center gap-3">
           <Link href={href(lang, "/salone/orari")} className="py-2 text-[15px] font-medium underline">{dict.footer.hours}</Link>
-          <LangSwitch lang={lang} className="md:hidden" />
         </div>
       </div>
       <div className="flex items-center justify-between">

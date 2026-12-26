@@ -54,7 +54,7 @@ export function HoursForm({ lang, hours }: { lang: Lang; hours: WeekHours }) {
         ))}
       </ul>
       <Message state={state} />
-      <button disabled={busy} className={`${btn()} disabled:opacity-60`}>{dict.salon.save}</button>
+      <button disabled={busy} aria-busy={busy} className={`${btn()} disabled:opacity-60`}>{dict.salon.save}</button>
     </form>
   );
 }
@@ -70,7 +70,7 @@ export function ClosureForm({ lang, today }: { lang: Lang; today: string }) {
         ))}
       </div>
       <Message state={state} />
-      <button disabled={busy} className={`${btn("outline")} disabled:opacity-60`}>{t.add}</button>
+      <button disabled={busy} aria-busy={busy} className={`${btn("outline")} disabled:opacity-60`}>{t.add}</button>
     </form>
   );
 }
@@ -82,7 +82,7 @@ export function ReplyForm({ lang, id, reply }: { lang: Lang; id: string; reply: 
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-2 text-sm font-semibold">{t.reply}<textarea name="reply" maxLength={1000} rows={2} defaultValue={reply ?? ""} placeholder={t.replyPlaceholder} className="input font-normal" /></label>
       <Message state={state} />
-      <button disabled={busy} className={`${btn("dark", true)} disabled:opacity-60`}>{t.send}</button>
+      <button disabled={busy} aria-busy={busy} className={`${btn("dark", true)} disabled:opacity-60`}>{t.send}</button>
     </form>
   );
 }

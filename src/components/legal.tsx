@@ -1,7 +1,6 @@
 import { bookingRules, salon } from "@/config/salon";
 import { getDict } from "@/i18n";
 import type { Lang } from "@/lib/types";
-import { LangSwitch } from "./nav";
 import { PageTitle, Todo } from "./ui";
 
 type Section = { title: string; body: React.ReactNode[] };
@@ -58,11 +57,11 @@ const content: Record<Lang, Record<LegalPage, Section[]>> = {
 
 export function Legal({ lang, page }: { lang: Lang; page: LegalPage }) {
   return (
-    <div className="wrap">
-      <PageTitle title={getDict(lang).footer[page]} action={<LangSwitch lang={lang} className="md:hidden" />} />
+    <div className="wrap pb-16 md:pb-28">
+      <PageTitle title={getDict(lang).footer[page]} />
       <div className="mt-6 flex max-w-180 flex-col gap-7 md:mt-10">
         {content[lang][page].map((s) => (
-          <section key={s.title} className="flex flex-col gap-2">
+          <section key={s.title} data-reveal className="flex flex-col gap-2">
             <h2 className="text-[21px] md:text-[26px]">{s.title}</h2>
             {s.body.map((p, i) => <p key={i} className="leading-relaxed">{p}</p>)}
           </section>

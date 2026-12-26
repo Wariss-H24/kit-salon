@@ -32,14 +32,14 @@ export function DayPicker({ lang, availability, minutes, value, onChange }: {
         </div>
       </div>
       {!minutes && <p className="text-sm text-muted">{t.book.pickService}</p>}
-      <div className="grid grid-cols-7 justify-items-center gap-y-0.5">
+      <div key={month} className="enter grid grid-cols-7 justify-items-center gap-y-0.5">
         {t.daysShort.map((d) => <span key={d} aria-hidden="true" className="pb-1 text-[13px] text-muted">{d}</span>)}
         {days.map((d, i) => {
           const on = d === value;
           return (
             <button key={d} type="button" disabled={!bookable.includes(d)} aria-pressed={on} aria-label={formatLongDate(t, d)}
               style={i === 0 ? { gridColumnStart: weekday(d) + 1 } : undefined} onClick={() => onChange(d)}
-              className={`size-11 rounded-full font-medium ${on ? "bg-accent text-white" : "enabled:hover:bg-blush disabled:text-[#8d8288]"}`}>
+              className={`pick size-11 rounded-full font-medium enabled:active:scale-90 ${on ? "bg-accent text-white shadow-[0_8px_18px_-8px_rgb(140_29_67/0.8)]" : "enabled:hover:bg-blush disabled:text-[#8d8288]"}`}>
               {Number(d.slice(8))}
             </button>
           );
@@ -59,11 +59,11 @@ export function TimePicker({ lang, availability, minutes, day, value, onChange, 
     <div className="flex flex-col gap-3.5">
       <h2 className={heading}>{t.book.freeTimes}</h2>
       {!slots.length && <p className="text-muted">{t.book.pickDay}</p>}
-      <div className={`grid gap-2 ${columns}`}>
+      <div key={day} className={`enter grid gap-2 ${columns}`}>
         {slots.map((s) => (
           <button key={s.start} type="button" disabled={!s.free} aria-pressed={s.start === value} onClick={() => onChange(s.start)}
-            className={`h-11 rounded-full border text-[15px] font-medium ${
-              s.start === value ? "border-accent bg-accent text-white"
+            className={`pick h-11 rounded-full border text-[15px] font-medium ${
+              s.start === value ? "border-accent bg-accent text-white shadow-[0_8px_18px_-8px_rgb(140_29_67/0.8)]"
               : s.free ? "border-edge bg-white hover:border-accent hover:text-accent"
               : "border-sand bg-sand text-[#786d73] line-through"}`}>
             {formatTime(s.start)}

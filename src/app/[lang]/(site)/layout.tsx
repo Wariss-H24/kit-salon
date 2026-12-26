@@ -1,5 +1,5 @@
 import { Footer } from "@/components/footer";
-import { BottomNav, DesktopHeader } from "@/components/nav";
+import { BottomNav, DesktopHeader, MobileHeader } from "@/components/nav";
 import { pageLang } from "@/lib/page";
 
 // Pages gardées en mémoire 5 minutes au plus ; l'espace du salon les actualise aussitôt.
@@ -9,8 +9,9 @@ export default async function SiteLayout({ children, params }: { children: React
   const lang = await pageLang(params);
   return (
     <>
+      <MobileHeader lang={lang} />
       <DesktopHeader lang={lang} />
-      <main id="main" className="flex-1 pb-12 md:pb-20">{children}</main>
+      <main id="main" className="flex-1">{children}</main>
       <Footer lang={lang} />
       <BottomNav lang={lang} />
     </>

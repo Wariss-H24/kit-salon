@@ -58,7 +58,7 @@ export function ReviewForm({ lang, appointment }: { lang: Lang; appointment: App
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-1 flex-col md:mx-auto md:mt-10 md:w-140 md:flex-none md:rounded-3xl md:bg-white md:p-4 md:shadow-soft">
-      <div className="grid h-16 grid-cols-[44px_1fr_44px] items-center px-3">
+      <div data-top className="grid h-16 grid-cols-[44px_1fr_44px] items-center px-3 max-md:sticky max-md:top-0 max-md:z-20 max-md:bg-paper">
         <Link href={href(lang, `/richiesta/${appointment.token}`)} aria-label={t.back} className="flex size-11 items-center justify-center"><Icon name="left" size={24} /></Link>
         <h1 className="text-center text-xl">{t.review.title}</h1>
         <LangSwitch lang={lang} className="md:hidden" />
@@ -91,7 +91,7 @@ export function ReviewForm({ lang, appointment }: { lang: Lang; appointment: App
         {errors.form && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-medium text-danger">{errors.form}</p>}
       </div>
       <div className="sticky bottom-0 border-t border-line bg-paper px-5 pt-3.5 pb-[max(22px,env(safe-area-inset-bottom))] md:static md:border-0 md:bg-white">
-        <button type="submit" disabled={busy} className={`${btn()} w-full disabled:opacity-60`}>{busy ? t.review.sending : t.review.send}</button>
+        <button type="submit" disabled={busy} aria-busy={busy} className={`${btn()} w-full disabled:opacity-60`}>{busy ? t.review.sending : t.review.send}</button>
       </div>
     </form>
   );

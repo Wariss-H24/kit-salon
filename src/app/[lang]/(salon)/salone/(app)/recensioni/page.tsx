@@ -1,4 +1,3 @@
-import { LangSwitch } from "@/components/nav";
 import { ActionButton } from "@/components/salon/forms";
 import { ReplyForm } from "@/components/salon/studio-forms";
 import { Stars } from "@/components/stars";
@@ -34,7 +33,7 @@ export default async function Reviews({ params }: LangParams) {
   );
   return (
     <div className="flex flex-col gap-3.5">
-      <div className="flex items-center justify-between pt-5"><h1 className="text-[32px]">{t.title}</h1><LangSwitch lang={lang} className="md:hidden" /></div>
+      <div className="flex items-center justify-between pt-5"><h1 className="text-[32px]">{t.title}</h1></div>
       {all.length === 0 && <p className="text-muted">{t.none}</p>}
       {(["pending", "visible", "hidden"] as const).map((status) => {
         const list = all.filter((r) => r.status === status);

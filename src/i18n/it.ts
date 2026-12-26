@@ -33,6 +33,7 @@ export const it = {
       { title: "Il salone conferma", text: "Ricevi la risposta su WhatsApp." },
     ],
     prices: "Servizi e prezzi",
+    lastCall: "Il tuo orario ti aspetta",
     faqTitle: "Buono a sapersi",
     faq: [
       { q: "Il mio appuntamento è confermato subito?", a: "No. Il salone controlla l’agenda, poi ti risponde su WhatsApp." },
@@ -71,6 +72,7 @@ export const it = {
     service: "Il tuo servizio",
     allServices: "Mostra tutti i servizi",
     change: "Cambia",
+    step: (n: number) => `Passaggio ${n} di 3`,
     dateTime: "Giorno e ora",
     freeTimes: "Orari liberi",
     pickDay: "Scegli prima un giorno.",

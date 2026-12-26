@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LangSwitch } from "@/components/nav";
 import { btn, ButtonLink, Icon } from "@/components/ui";
 import { getDict, href } from "@/i18n";
 import { formatTime, salonNow } from "@/lib/dates";
@@ -22,7 +21,7 @@ export default async function Dashboard({ params }: LangParams) {
   const card = (e: Entry) => {
     const at = e.proposed ?? e;
     return (
-      <Link key={e.id} href={href(lang, `/salone/agenda/${e.id}`)} className="flex items-center gap-3.5 rounded-[18px] border border-line bg-white p-3 hover:border-accent">
+      <Link key={e.id} href={href(lang, `/salone/agenda/${e.id}`)} className="lift enter flex items-center gap-3.5 rounded-[20px] bg-white p-3 shadow-soft">
         {e.image && <Image src={e.image} alt="" width={56} height={56} className="size-14 shrink-0 rounded-xl object-cover" />}
         <span className="min-w-0 flex-1"><b className="block truncate">{e.client}, {e.service?.[lang]}</b><span className="text-sm text-muted">{formatShortDate(dict, at.date)}, {formatTime(at.start)}</span></span>
         <Icon name="right" />
@@ -35,23 +34,22 @@ export default async function Dashboard({ params }: LangParams) {
       <div className="flex items-start justify-between pt-6 pb-2">
         <div>
           <span className="text-[15px] text-muted">{formatLongDate(dict, today)}</span>
-          <h1 className="mt-0.5 text-[32px] leading-[1.1]">{t.day}</h1>
+          <h1 className="mt-0.5 text-[38px] leading-[1.06] md:text-[56px]">{t.day}</h1>
         </div>
         <div className="flex gap-2">
           <a href="#richieste" aria-label={t.requests(pending.length)} className="relative flex size-11 items-center justify-center rounded-xl bg-sand">
             <Icon name="bell" size={22} />
             {pending.length > 0 && <span className="absolute top-2 right-2.5 size-2.5 rounded-full bg-accent" />}
           </a>
-          <LangSwitch lang={lang} className="md:hidden" />
         </div>
       </div>
 
       {next ? (
-        <Link href={href(lang, `/salone/agenda/${next.id}`)} className="relative flex h-[148px] flex-col justify-between overflow-hidden rounded-[20px] bg-night p-4.5 text-white">
-          {next.image && <Image src={next.image} alt="" fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />}
-          <span className="absolute inset-0 bg-[rgba(28,10,6,0.58)]" />
+        <Link href={href(lang, `/salone/agenda/${next.id}`)} className="lift group relative flex h-[190px] flex-col justify-between overflow-hidden rounded-[24px] bg-wine p-5 text-white">
+          {next.image && <Image src={next.image} alt="" fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:group-hover:scale-105" />}
+          <span className="absolute inset-0 bg-linear-to-t from-wine/95 to-wine/45" />
           <span className="relative text-[15px] font-medium">{t.next}</span>
-          <span className="relative"><b className="block truncate font-display text-[32px] leading-[1.1]">{formatTime(next.start)}, {next.client}</b>{next.service?.[lang]}, {formatDuration(next.end - next.start)}</span>
+          <span className="relative"><b className="block truncate font-display text-[38px] leading-[1.1]">{formatTime(next.start)}, {next.client}</b>{next.service?.[lang]}, {formatDuration(next.end - next.start)}</span>
         </Link>
       ) : <p className="rounded-[20px] bg-sand p-5 text-muted">{t.noNext}</p>}
 

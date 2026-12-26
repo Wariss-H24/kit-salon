@@ -1,5 +1,4 @@
 import { ServiceCatalog } from "@/components/catalog";
-import { LangSwitch } from "@/components/nav";
 import { PageTitle } from "@/components/ui";
 import { getDict } from "@/i18n";
 import { getServices } from "@/lib/data";
@@ -17,7 +16,7 @@ export default async function Services({ params, searchParams }: LangParams & { 
   const initial: Category = categoria === "nails" || categoria === "face" ? categoria : "hair";
   return (
     <div className="wrap">
-      <PageTitle title={getDict(lang).nav.services} action={<LangSwitch lang={lang} className="md:hidden" />} />
+      <PageTitle title={getDict(lang).nav.services} />
       <ServiceCatalog key={initial} lang={lang} services={await getServices()} initial={initial} />
     </div>
   );

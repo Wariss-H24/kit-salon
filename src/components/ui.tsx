@@ -23,32 +23,32 @@ const icons = {
 } as const;
 export type IconName = keyof typeof icons;
 
-export function Icon({ name, size = 20, strong }: { name: IconName; size?: number; strong?: boolean }) {
+export function Icon({ name, size = 20, strong, className = "" }: { name: IconName; size?: number; strong?: boolean; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strong ? 2 : 1.7}
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`shrink-0 ${className}`}>
       <path d={icons[name]} />
     </svg>
   );
 }
 
 const variants = {
-  primary: "bg-accent text-white hover:bg-[#731636]",
+  primary: "btn-fill bg-accent text-white shadow-[0_10px_24px_-12px_rgb(140_29_67/0.75)]",
   outline: "border border-edge bg-white text-ink hover:border-accent hover:text-accent",
-  dark: "bg-ink text-white hover:bg-accent",
-  light: "bg-white text-ink hover:bg-blush",
+  dark: "btn-fill [--fill:var(--color-accent)] bg-ink text-white",
+  light: "btn-fill [--fill:var(--color-peach)] bg-white text-ink",
   sand: "bg-sand text-ink hover:bg-blush",
   danger: "border border-[#e3b9c1] bg-white text-danger hover:bg-blush",
 };
 
 export const btn = (variant: keyof typeof variants = "primary", small = false) =>
-  `flex items-center justify-center gap-2 rounded-full px-5 text-center font-semibold ${
+  `btn flex items-center justify-center gap-2 rounded-full px-5 text-center font-semibold ${
     small ? "min-h-11 text-[15px]" : "min-h-13 text-base"
   } ${variants[variant]}`;
 
 export const chip = (on: boolean) =>
-  `h-11 rounded-full border border-line px-3 text-[15px] font-semibold min-[380px]:px-4 ${
-    on ? "bg-blush text-accent" : "bg-white hover:text-accent"
+  `h-11 rounded-full border px-3 text-[15px] font-semibold active:scale-95 min-[380px]:px-4 ${
+    on ? "border-accent bg-accent text-white" : "border-line bg-white hover:border-accent hover:text-accent"
   }`;
 
 export function Logo({ className = "", light }: { className?: string; light?: boolean }) {
@@ -77,14 +77,11 @@ export function Todo({ children }: { children: React.ReactNode }) {
   return <mark className="rounded bg-[#fdf0d9] px-1 text-[#754a00]">[{children}]</mark>;
 }
 
-export function PageTitle({ title, intro, action }: { title: string; intro?: string; action?: React.ReactNode }) {
+export function PageTitle({ title, intro }: { title: string; intro?: string }) {
   return (
-    <div className="flex items-start justify-between gap-3 pt-5 md:pt-15">
-      <div>
-        <h1 className="pt-1.5 text-[32px] leading-[1.1] md:pt-0 md:text-[58px]">{title}</h1>
-        {intro && <p className="mt-2 max-w-140 text-muted md:mt-3.5 md:text-[19px]">{intro}</p>}
-      </div>
-      {action}
+    <div className="pt-4 md:pt-16">
+      <h1 className="enter pt-1.5 text-[38px] leading-[1.04] tracking-[-0.01em] md:pt-0 md:text-[clamp(56px,6.6vw,88px)]">{title}</h1>
+      {intro && <p className="mt-2 max-w-140 text-muted md:mt-5 md:text-xl">{intro}</p>}
     </div>
   );
 }

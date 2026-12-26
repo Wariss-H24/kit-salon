@@ -109,6 +109,10 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
       <div className="flex flex-1 flex-col md:mx-auto md:mt-13 md:w-140 md:overflow-hidden md:rounded-3xl md:bg-white md:shadow-soft">
         <div className="relative h-[240px] shrink-0"><Image src={service.image} alt="" fill sizes="(min-width: 768px) 560px, 100vw" className="object-cover" /></div>
         <div className="flex flex-1 flex-col gap-3.5 px-5 pt-7 pb-6 md:p-7" role="status">
+          <svg viewBox="0 0 64 64" width="72" height="72" fill="none" aria-hidden="true" className="-mt-16 ml-auto text-white md:-mt-17">
+            <circle className="ring origin-center fill-accent stroke-paper md:stroke-white" cx="32" cy="32" r="30" strokeWidth="4" />
+            <path className="draw" d="M20 33l9 9 16-18" pathLength={1} stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <StatusBadge status="pending" label={t.status.pending} />
           <h1 className="text-4xl leading-[1.1]">{t.sent.title}</h1>
           <p className="text-muted">{t.sent.text}</p>
@@ -126,25 +130,31 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
 
   const visible = services.filter((s) => FIRST_SHOWN.includes(s.id) || s.id === service?.id);
   const when = day ? `${formatShortDate(t, day)}${start !== null ? `, ${formatTime(start)}` : ""}` : null;
-  const on = (name: typeof step) => (step === name ? "flex" : "hidden md:flex");
-  const section = "flex-col gap-4.5 md:rounded-3xl md:bg-white md:p-7 md:shadow-soft";
-  const bar = "sticky bottom-0 mt-auto border-t border-line bg-paper px-5 pt-3.5 pb-[max(22px,env(safe-area-inset-bottom))] md:hidden";
+  const on = (name: typeof step) => (step === name ? "step flex" : "hidden md:flex");
+  const section = "flex-col gap-4.5 md:rounded-[28px] md:bg-white md:p-8 md:shadow-soft";
+  const bar = "sticky bottom-0 mt-auto z-10 border-t border-line bg-paper/95 px-5 backdrop-blur-lg pt-3.5 pb-[max(22px,env(safe-area-inset-bottom))] md:hidden";
   const back = step === "info" ? () => update({ passo: null }) : step === "when" ? () => update({ passo: "servizio" }) : null;
   const backClass = "flex size-11 items-center justify-center";
+  const stepNumber = { service: 1, when: 2, info: 3 }[step];
   const mobileTitle = { service: t.book.service, when: t.book.dateTime, info: t.book.info }[step];
 
   return (
     <form ref={form} onSubmit={submit} onInput={clearError} noValidate className="flex flex-1 flex-col md:block">
+      <div data-top className="max-md:sticky max-md:top-0 max-md:z-20 max-md:bg-paper">
       <div className="grid h-16 grid-cols-[44px_1fr_44px] items-center px-3 md:wrap md:block md:h-auto md:pt-13 md:pb-7.5">
         <div className="md:hidden">
           {back
             ? <button type="button" onClick={back} aria-label={t.back} className={backClass}><Icon name="left" size={24} /></button>
             : <Link href={href(lang, "/servizi")} aria-label={t.back} className={backClass}><Icon name="left" size={24} /></Link>}
         </div>
-        <h1 className="text-center text-xl md:text-left md:text-[52px]">
+        <h1 className="text-center text-xl md:text-left md:text-[clamp(56px,6.6vw,88px)] md:leading-none">
           <span className="md:hidden">{mobileTitle}</span><span className="hidden md:inline">{t.book.title}</span>
         </h1>
         <LangSwitch lang={lang} className="md:hidden" />
+      </div>
+      <div role="img" aria-label={t.book.step(stepNumber)} className="mx-5 grid pb-4 grid-cols-3 gap-1.5 md:hidden">
+        {[1, 2, 3].map((n) => <span key={n} className="h-1 overflow-hidden rounded-full bg-line"><span className={`block h-full origin-left rounded-full bg-accent transition-transform duration-600 ${n <= stepNumber ? "" : "scale-x-0"}`} /></span>)}
+      </div>
       </div>
 
       <div className="wrap flex flex-1 flex-col gap-6 pb-5 lg:flex-row lg:items-start">
@@ -172,7 +182,7 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
                 return (
                   <button key={s.id} type="button" aria-pressed={chosen}
                     onClick={() => update({ servizio: s.id, passo: null }, step === "service" && window.matchMedia("(max-width: 767px)").matches)}
-                    className={`items-center gap-3.5 rounded-[18px] border-[1.5px] p-2.5 pr-4 text-left ${chosen ? "border-accent bg-blush" : "border-line bg-white hover:border-accent"} ${showAll || visible.includes(s) ? "flex" : "flex md:hidden"}`}>
+                    className={`pick items-center gap-3.5 rounded-[20px] border-[1.5px] p-2.5 pr-4 text-left active:scale-[0.98] ${chosen ? "border-accent bg-blush shadow-soft" : "border-line bg-white hover:border-accent"} ${showAll || visible.includes(s) ? "flex" : "flex md:hidden"}`}>
                     <Image src={s.image} alt="" width={56} height={56} className="size-14 shrink-0 rounded-xl object-cover" />
                     <span className="min-w-0 flex-1"><b className="block">{s.name[lang]}</b><span className="text-sm text-muted">{formatDuration(s.minutes)}</span></span>
                     <b className="whitespace-nowrap">{formatPrice(s.priceCents)}</b>
@@ -212,18 +222,18 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
           </section>
         </div>
 
-        <aside className="hidden overflow-hidden rounded-3xl bg-night text-white md:block lg:sticky lg:top-6 lg:w-80 lg:shrink-0">
-          {service && <div className="relative h-[210px]"><Image src={service.image} alt="" fill sizes="(min-width: 1024px) 320px, 100vw" className="object-cover" /></div>}
+        <aside className="hidden on-dark overflow-hidden rounded-[28px] bg-wine text-white shadow-lift md:block lg:sticky lg:top-24 lg:w-88 lg:shrink-0">
+          {service && <div key={service.id} className="unveil relative h-[230px] overflow-hidden"><Image src={service.image} alt="" fill sizes="(min-width: 1024px) 320px, 100vw" className="object-cover" /></div>}
           <div className="flex flex-col gap-3.5 px-7 pt-6.5 pb-7">
             <h2 className="text-3xl leading-[1.15]">{service?.name[lang] ?? t.book.pickService}</h2>
-            <dl className="flex flex-col gap-3.5 border-t border-[#533b41] pt-3.5">
+            <dl className="flex flex-col gap-3.5 border-t border-white/20 pt-3.5">
               {[[t.book.duration, service && formatDuration(service.minutes)], [t.book.when, when], [t.book.price, service && formatPrice(service.priceCents)]].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-3"><dt className="text-[#d9c5bf]">{k}</dt><dd className="font-semibold">{v ?? t.book.choose}</dd></div>
+                <div key={k} className="flex justify-between gap-3"><dt className="text-[#e9cdc9]">{k}</dt><dd className="font-semibold">{v ?? t.book.choose}</dd></div>
               ))}
             </dl>
-            <button type="submit" disabled={busy} className={`${btn("light")} mt-2 disabled:opacity-60`}>{busy ? t.book.sending : t.book.send}</button>
+            <button type="submit" disabled={busy} aria-busy={busy} className={`${btn("light")} mt-2 disabled:opacity-60`}>{busy ? t.book.sending : t.book.send}</button>
             {(errors.form ?? (start === null ? errors.slot : undefined)) && <p role="alert" className="text-sm text-peach">{errors.form ?? errors.slot}</p>}
-            <span className="text-sm text-[#d9c5bf]">{t.book.answer}</span>
+            <span className="text-sm text-[#e9cdc9]">{t.book.answer}</span>
           </div>
         </aside>
       </div>
@@ -234,13 +244,13 @@ export function Booking({ lang, services, availability }: { lang: Lang; services
             <b className="block">{when ?? t.book.choose}</b>
             <span className="text-sm text-muted">{service.name[lang]}, {formatPrice(service.priceCents)}</span>
           </div>
-          <button type="button" disabled={start === null} onClick={() => update({ passo: "dati" }, true)} className={`${btn()} w-[150px] shrink-0 disabled:opacity-45`}>{t.book.continue}</button>
+          <button type="button" disabled={start === null} onClick={() => update({ passo: "dati" }, true)} className={`${btn()} w-[150px] shrink-0 disabled:opacity-45`}>{t.book.continue}<Icon name="arrow" className="go" /></button>
         </div>
       )}
       {step === "info" && (
         <div className={bar}>
           {errors.form && <p role="alert" className="mb-2.5 text-sm text-danger">{errors.form}</p>}
-          <button type="submit" disabled={busy} className={`${btn()} w-full disabled:opacity-60`}>{busy ? t.book.sending : t.book.send}</button>
+          <button type="submit" disabled={busy} aria-busy={busy} className={`${btn()} w-full disabled:opacity-60`}>{busy ? t.book.sending : t.book.send}</button>
         </div>
       )}
     </form>

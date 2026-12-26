@@ -14,16 +14,14 @@ function Row({ icon, children }: { icon: IconName; children: React.ReactNode }) 
 export async function Footer({ lang, className = "" }: { lang: Lang; className?: string }) {
   const t = getDict(lang).footer;
   const week = formatWeek(getDict(lang), await getHours());
-  const heading = "font-display text-xl font-semibold text-peach";
-  const link = "underline underline-offset-3 hover:text-white";
+  const heading = "font-display text-2xl font-semibold text-peach";
+  const link = "underline decoration-peach/50 underline-offset-4 hover:text-peach hover:decoration-peach";
   return (
-    <footer id="contatti" className={`bg-night text-[#f9efe9] ${className}`}>
-      <div className="wrap pt-13 pb-8">
-        <div className="grid gap-9 md:grid-cols-3">
-          <div className="flex flex-col gap-3">
-            <Logo light className="text-[32px]" />
-            <span>{t.tagline}</span>
-          </div>
+    <footer id="contatti" className={`on-dark bg-night text-[#f9efe9] ${className}`}>
+      <div className="wrap pt-14 pb-8 md:pt-20">
+        <Logo light className="block text-[clamp(60px,13.5vw,190px)] leading-[0.95] tracking-[-0.02em] !whitespace-normal" />
+        <div className="mt-9 grid gap-9 border-t border-[#533b41] pt-9 md:mt-12 md:grid-cols-3 md:pt-12">
+          <p className="max-w-70 text-lg">{t.tagline}</p>
           <div className="flex flex-col gap-3">
             <h2 className={heading}>{t.contact}</h2>
             <Row icon="message">

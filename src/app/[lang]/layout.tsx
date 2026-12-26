@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Figtree } from "next/font/google";
+import { Motion } from "@/components/motion";
 import { salon } from "@/config/salon";
 import { getDict, langs } from "@/i18n";
 import { pageLang } from "@/lib/page";
@@ -32,6 +33,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{getDict(lang).skip}</a>
         {children}
+        <Motion />
       </body>
     </html>
   );

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LangSwitch } from "@/components/nav";
+import { LangSwitch, MobileHeader } from "@/components/nav";
 import { Icon, Logo, type IconName } from "@/components/ui";
 import { getDict, href, stripLang } from "@/i18n";
 import type { Lang } from "@/lib/types";
@@ -21,7 +21,8 @@ export function SalonNav({ lang }: { lang: Lang }) {
   const active = (to: string) => (to === "/salone" ? path === to : path.startsWith(to) || (to === "/salone/agenda" && (path === "/salone/nuovo" || path === "/salone/orari")));
   return (
     <>
-      <header className="hidden border-b border-line bg-white md:block">
+      <MobileHeader lang={lang} home="/salone" />
+      <header className="sticky top-0 z-30 hidden border-b border-line bg-paper/95 backdrop-blur-lg md:block">
         <div className="wrap flex items-center gap-1.5 py-3.5">
           <Link href={href(lang, "/salone")} className="mr-auto"><Logo className="text-[28px]" /></Link>
           {items.map(([to, label]) => (
@@ -32,11 +33,11 @@ export function SalonNav({ lang }: { lang: Lang }) {
           <LangSwitch lang={lang} />
         </div>
       </header>
-      <nav aria-label={getDict(lang).nav.label} className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label={getDict(lang).nav.label} className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-line bg-paper/95 backdrop-blur-lg pb-[env(safe-area-inset-bottom)] md:hidden">
         {items.map(([to, label, icon]) => (
           <Link key={to} href={href(lang, to)} aria-current={active(to) ? "page" : undefined}
-            className={`flex h-[74px] flex-col items-center justify-center gap-1.5 text-xs ${active(to) ? "font-semibold text-accent" : "font-medium text-muted"}`}>
-            <Icon name={icon} size={23} strong={active(to)} />{label}
+            className={`flex h-[74px] flex-col items-center justify-center gap-1 text-[11px] active:scale-95 min-[380px]:text-xs ${active(to) ? "font-semibold text-accent" : "font-medium text-muted"}`}>
+            <span className={`flex h-7.5 w-12 items-center justify-center rounded-full transition-colors duration-300 ${active(to) ? "bg-blush" : ""}`}><Icon name={icon} size={22} strong={active(to)} /></span>{label}
           </Link>
         ))}
       </nav>

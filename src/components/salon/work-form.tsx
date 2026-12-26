@@ -108,7 +108,7 @@ export function WorkForm({ lang, services, work }: { lang: Lang; services: Servi
         <span>{t.consent}<span className="block text-sm text-muted">{t.consentHelp}</span></span>
       </label>
       {error && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-medium text-danger">{error}</p>}
-      <button disabled={busy} className={`${btn(consent ? "primary" : "outline")} disabled:opacity-60`}>
+      <button disabled={busy} aria-busy={busy} className={`${btn(consent ? "primary" : "outline")} disabled:opacity-60`}>
         {busy ? t.uploading : !consent ? t.savePrivate : work ? dict.salon.save : t.add}
       </button>
     </form>

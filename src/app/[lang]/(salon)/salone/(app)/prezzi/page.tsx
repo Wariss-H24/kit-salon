@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LangSwitch } from "@/components/nav";
 import { chip, Icon } from "@/components/ui";
 import { getDict, href } from "@/i18n";
 import { formatDuration, formatPrice } from "@/lib/format";
@@ -22,7 +21,6 @@ export default async function Prices({ params, searchParams }: LangParams & { se
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center gap-2 pt-5">
         <h1 className="mr-auto text-[32px]">{t.nav.prices}</h1>
-        <LangSwitch lang={lang} className="md:hidden" />
         <Link href={href(lang, `/salone/prezzi/nuovo?categoria=${category}`)} aria-label={t.newService} className="flex size-11 items-center justify-center rounded-full bg-accent text-white"><Icon name="plus" size={22} /></Link>
       </div>
       <nav aria-label={dict.filterLabel} className="flex flex-wrap gap-2">

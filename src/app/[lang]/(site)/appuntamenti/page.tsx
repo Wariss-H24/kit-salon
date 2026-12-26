@@ -1,5 +1,4 @@
 import { MyRequests } from "@/components/my-requests";
-import { LangSwitch } from "@/components/nav";
 import { PageTitle } from "@/components/ui";
 import { getDict } from "@/i18n";
 import { pageLang, privateMeta, type LangParams } from "@/lib/page";
@@ -9,8 +8,8 @@ export const generateMetadata = async ({ params }: LangParams) => privateMeta(ge
 export default async function MyAppointments({ params }: LangParams) {
   const lang = await pageLang(params);
   return (
-    <div className="wrap">
-      <PageTitle title={getDict(lang).mine.title} action={<LangSwitch lang={lang} className="md:hidden" />} />
+    <div className="wrap pb-16 md:pb-28">
+      <PageTitle title={getDict(lang).mine.title} />
       <MyRequests lang={lang} />
     </div>
   );

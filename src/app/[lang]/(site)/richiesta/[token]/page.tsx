@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { LangSwitch } from "@/components/nav";
 import { Tracking } from "@/components/tracking";
 import { PageTitle } from "@/components/ui";
 import { getDict } from "@/i18n";
@@ -18,7 +17,7 @@ export default async function TrackPage({ params, searchParams }: {
   if (!appointment) notFound();
   return (
     <div className="wrap">
-      <PageTitle title={getDict(lang).track.title} action={<LangSwitch lang={lang} className="md:hidden" />} />
+      <PageTitle title={getDict(lang).track.title} />
       <Tracking lang={lang} appointment={appointment} availability={await getAvailability(ownSlot(appointment))}
         initialPanel={azione === "sposta" ? "move" : azione === "annulla" ? "cancel" : null} />
     </div>

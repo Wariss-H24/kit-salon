@@ -36,6 +36,7 @@ export const fr: Dict = {
       { title: "Le salon confirme", text: "Vous recevez la réponse sur WhatsApp." },
     ],
     prices: "Prestations et prix",
+    lastCall: "Votre créneau vous attend",
     faqTitle: "Bon à savoir",
     faq: [
       { q: "Mon rendez-vous est-il confirmé tout de suite ?", a: "Non. Le salon vérifie son agenda, puis vous répond sur WhatsApp." },
@@ -74,6 +75,7 @@ export const fr: Dict = {
     service: "Votre prestation",
     allServices: "Afficher toutes les prestations",
     change: "Changer",
+    step: (n) => `Étape ${n} sur 3`,
     dateTime: "Jour et heure",
     freeTimes: "Heures libres",
     pickDay: "Choisissez d’abord un jour.",

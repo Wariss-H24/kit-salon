@@ -73,7 +73,7 @@ export function Tracking({ lang, appointment: a, availability, initialPanel }: {
         {a.proposed && (
           <div className="flex flex-col gap-3 rounded-2xl bg-blush p-4">
             <b className="text-lg">{at(a.proposed.date, a.proposed.start)}</b>
-            <button type="button" disabled={busy} className={`${btn()} disabled:opacity-60`} onClick={() => { const p = a.proposed!; send(() => acceptProposal(a.token, p.date, p.start)); }}>{t.track.acceptProposal}</button>
+            <button type="button" disabled={busy} aria-busy={busy} className={`${btn()} disabled:opacity-60`} onClick={() => { const p = a.proposed!; send(() => acceptProposal(a.token, p.date, p.start)); }}>{t.track.acceptProposal}</button>
           </div>
         )}
         <dl className="border-t border-line">
@@ -92,7 +92,7 @@ export function Tracking({ lang, appointment: a, availability, initialPanel }: {
           <div className="flex flex-col gap-3 rounded-2xl bg-sand p-4">
             <b>{t.track.cancelTitle}</b>
             <div className="grid grid-cols-2 gap-2.5">
-              <button type="button" disabled={busy} className={`${btn("danger", true)} disabled:opacity-60`} onClick={() => send(() => cancelRequest(a.token))}>{t.track.cancelConfirm}</button>
+              <button type="button" disabled={busy} aria-busy={busy} className={`${btn("danger", true)} disabled:opacity-60`} onClick={() => send(() => cancelRequest(a.token))}>{t.track.cancelConfirm}</button>
               <button type="button" className={btn("outline", true)} onClick={() => setPanel(null)}>{t.track.cancelStop}</button>
             </div>
           </div>
@@ -124,7 +124,7 @@ export function Tracking({ lang, appointment: a, availability, initialPanel }: {
       {!active && (
         <div className="mt-2 flex flex-col gap-2.5 border-t border-line pt-4">
           <p className="text-sm text-muted">{t.track.eraseHelp}</p>
-          <button type="button" disabled={busy} onClick={erase} className={`${btn("danger", true)} disabled:opacity-60`}>{t.track.erase}</button>
+          <button type="button" disabled={busy} aria-busy={busy} onClick={erase} className={`${btn("danger", true)} disabled:opacity-60`}>{t.track.erase}</button>
         </div>
       )}
     </div>

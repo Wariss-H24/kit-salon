@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { LangSwitch } from "@/components/nav";
 import { chip, Icon } from "@/components/ui";
 import { getDict, href } from "@/i18n";
 import { pageLang, privateMeta, type LangParams } from "@/lib/page";
@@ -18,7 +17,6 @@ export default async function SalonWorks({ params, searchParams }: LangParams & 
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 pt-5">
         <h1 className="mr-auto text-[28px] leading-tight min-[380px]:text-[32px]">{t.title}</h1>
-        <LangSwitch lang={lang} className="md:hidden" />
         <Link href={href(lang, "/salone/foto/nuovo")} aria-label={t.new} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-white"><Icon name="plus" size={22} /></Link>
       </div>
       <nav aria-label={dict.filterLabel} className="flex flex-wrap gap-2">
@@ -30,7 +28,7 @@ export default async function SalonWorks({ params, searchParams }: LangParams & 
       {works.length === 0 && <p className="text-muted">{t.empty}</p>}
       <div className="grid grid-cols-2 gap-x-3 gap-y-3.5 md:grid-cols-3">
         {works.map((w) => (
-          <Link key={w.id} href={href(lang, `/salone/foto/${w.id}`)} className="overflow-hidden rounded-[20px] bg-white shadow-soft">
+          <Link key={w.id} href={href(lang, `/salone/foto/${w.id}`)} className="lift overflow-hidden rounded-[20px] bg-white shadow-soft">
             {/* eslint-disable-next-line @next/next/no-img-element -- photos privées : jamais mises en mémoire publique */}
             <img src={w.preview} alt="" loading="lazy" className={`h-[206px] w-full object-cover ${w.published ? "" : "opacity-50"}`} />
             <span className="flex items-center justify-between gap-1 py-2.5 pr-3 pl-3.5">

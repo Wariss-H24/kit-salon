@@ -43,7 +43,7 @@ export function LoginForm({ lang }: { lang: Lang }) {
       <Alert>{state.error}</Alert>
       <Field label={t.email} name="email" type="email" autoComplete="username" required defaultValue={state.values?.email} />
       <Field label={t.password} name="password" type="password" autoComplete="current-password" required />
-      <button disabled={busy} className={`${btn()} disabled:opacity-60`}>{t.submit}</button>
+      <button disabled={busy} aria-busy={busy} className={`${btn()} disabled:opacity-60`}>{t.submit}</button>
     </form>
   );
 }
@@ -69,7 +69,7 @@ export function AppointmentForm({ lang, services, day }: { lang: Lang; services:
         <Field label={t.time} name="start" type="time" required defaultValue={v.start} />
       </div>
       <Alert>{state.error}</Alert>
-      <button disabled={busy} className={`${btn()} disabled:opacity-60`}>{t.save}</button>
+      <button disabled={busy} aria-busy={busy} className={`${btn()} disabled:opacity-60`}>{t.save}</button>
     </form>
   );
 }
@@ -88,7 +88,7 @@ export function BlockForm({ lang, day }: { lang: Lang; day: string }) {
       </div>
       <Field label={t.reason} name="note" placeholder={t.reasonPlaceholder} maxLength={200} autoComplete="off" defaultValue={v.note} />
       <Alert>{state.error}</Alert>
-      <button disabled={busy} className={`${btn()} disabled:opacity-60`}>{t.block}</button>
+      <button disabled={busy} aria-busy={busy} className={`${btn()} disabled:opacity-60`}>{t.block}</button>
     </form>
   );
 }
@@ -130,7 +130,7 @@ export function ServiceForm({ lang, service, category: initial }: { lang: Lang; 
         {t.visible}
       </label>
       <Alert>{state.error}</Alert>
-      <button disabled={busy} className={`${btn()} disabled:opacity-60`}>{t.save}</button>
+      <button disabled={busy} aria-busy={busy} className={`${btn()} disabled:opacity-60`}>{t.save}</button>
     </form>
   );
 }
@@ -142,7 +142,7 @@ export function ActionButton({ action, label, variant = "primary", confirm }: {
   const [state, run, busy] = useSafeAction(action);
   return (
     <form action={run} onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }} className="flex flex-col gap-2">
-      <button disabled={busy} className={`${btn(variant)} disabled:opacity-60`}>{label}</button>
+      <button disabled={busy} aria-busy={busy} className={`${btn(variant)} disabled:opacity-60`}>{label}</button>
       <Alert>{state.error}</Alert>
     </form>
   );
