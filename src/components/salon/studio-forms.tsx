@@ -1,14 +1,15 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { startTransition, useState, type FormEvent } from "react";
 import { btn } from "@/components/ui";
 import { getDict } from "@/i18n";
 import { formatTime } from "@/lib/dates";
 import { addClosure, replyReview, saveHours, type NoticeState } from "@/lib/studio-actions";
+import { useSafeAction } from "./use-safe-action";
 import type { Lang, WeekHours } from "@/lib/types";
 
 function useForm(action: (s: NoticeState, f: FormData) => Promise<NoticeState>) {
-  const [state, run, busy] = useActionState(action, {});
+  const [state, run, busy] = useSafeAction(action);
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);

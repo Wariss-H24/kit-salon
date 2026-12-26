@@ -1,10 +1,11 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { startTransition, useState, type FormEvent } from "react";
 import { btn, chip } from "@/components/ui";
 import { getDict } from "@/i18n";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { addAppointment, addBlock, login, saveService, type FormState } from "@/lib/salon-actions";
+import { useSafeAction } from "./use-safe-action";
 import type { SalonService } from "@/lib/salon";
 import type { Category, Lang, Service } from "@/lib/types";
 
@@ -12,7 +13,7 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 /** Envoie sans vider les champs, pour ne rien ressaisir après une erreur. */
 function useForm(action: Action) {
-  const [state, run, busy] = useActionState(action, {});
+  const [state, run, busy] = useSafeAction(action);
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -138,7 +139,7 @@ export function ServiceForm({ lang, service, category: initial }: { lang: Lang; 
 export function ActionButton({ action, label, variant = "primary", confirm }: {
   action: (state: FormState) => Promise<FormState>; label: string; variant?: Parameters<typeof btn>[0]; confirm?: string;
 }) {
-  const [state, run, busy] = useActionState(action, {});
+  const [state, run, busy] = useSafeAction(action);
   return (
     <form action={run} onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }} className="flex flex-col gap-2">
       <button disabled={busy} className={`${btn(variant)} disabled:opacity-60`}>{label}</button>

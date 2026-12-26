@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent, startTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, startTransition } from "react";
 import { btn, chip, Icon } from "@/components/ui";
 import { getDict } from "@/i18n";
 import { PHOTO_TYPES, photoError, shrinkPhoto, VIDEO_MAX_BYTES, VIDEO_TYPES, videoPoster } from "@/lib/photo";
 import { prepareUpload, saveWork } from "@/lib/studio-actions";
+import { useSafeAction } from "./use-safe-action";
 import type { Category, Lang, Service } from "@/lib/types";
 
 const categories: Category[] = ["hair", "nails", "face"];
@@ -30,7 +31,7 @@ export function WorkForm({ lang, services, work }: { lang: Lang; services: Servi
   const [consent, setConsent] = useState(work?.consent ?? false);
   const [problem, setProblem] = useState<string>();
   const [uploading, startUpload] = useTransition();
-  const [state, save, saving] = useActionState(saveWork.bind(null, lang, work?.id ?? null), {});
+  const [state, save, saving] = useSafeAction(saveWork.bind(null, lang, work?.id ?? null));
   const busy = uploading || saving;
   useEffect(() => () => { if (picked) URL.revokeObjectURL(picked.url); }, [picked]);
 
