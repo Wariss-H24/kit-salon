@@ -27,6 +27,15 @@ const nextConfig: NextConfig = {
   // Photo réduite par le navigateur (4 Mo au plus) et champs du formulaire.
   experimental: { serverActions: { bodySizeLimit: "4400kb" } },
   turbopack: { root: __dirname },
+  // Anciennes adresses des catégories.
+  async redirects() {
+    return ["", "/fr"].map((prefix) => ({
+      source: `${prefix}/servizi`,
+      has: [{ type: "query" as const, key: "categoria", value: "(?<categoria>nails|face)" }],
+      destination: `${prefix}/servizi/:categoria`,
+      permanent: false,
+    }));
+  },
   async headers() {
     return [
       {

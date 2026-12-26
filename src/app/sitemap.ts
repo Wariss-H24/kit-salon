@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { href, langs } from "@/i18n";
 import { siteUrl } from "@/lib/site";
 
-const paths = ["/", "/servizi", "/lavori", "/prenota", "/condizioni", "/privacy", "/note-legali"];
+const paths = ["/", "/servizi", "/servizi/nails", "/servizi/face", "/lavori", "/prenota", "/condizioni", "/privacy", "/note-legali"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.flatMap((path) => langs.map((lang) => ({

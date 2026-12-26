@@ -67,7 +67,7 @@ export default async function Home({ params }: LangParams) {
         </div>
         <div className="panels mt-5 gap-2.5 md:mt-9 md:h-[460px] md:gap-4">
           {categories.map((c) => (
-            <Link key={c.id} href={href(lang, `/servizi?categoria=${c.id}`)} data-reveal="image" className="group relative h-44 overflow-hidden rounded-[22px] text-white md:h-full md:rounded-[32px]">
+            <Link key={c.id} href={href(lang, c.id === "hair" ? "/servizi" : `/servizi/${c.id}`)} data-reveal="image" className="group relative h-44 overflow-hidden rounded-[22px] text-white md:h-full md:rounded-[32px]">
               <Image src={c.image} alt="" fill sizes="(min-width: 768px) 50vw, 33vw" className="object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:group-hover:scale-105" />
               <span className="absolute inset-0 bg-linear-to-t from-wine/90 via-wine/20 to-transparent" />
               <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 md:inset-x-5 md:bottom-5 lg:inset-x-7 lg:bottom-6">

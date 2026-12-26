@@ -8,8 +8,9 @@ import { isIndexable, siteBase } from "@/lib/site";
 import "../globals.css";
 
 // Les polices sont copiées dans le site : aucune requête vers Google chez les visiteuses.
-const bodoni = Bodoni_Moda({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-bodoni" });
-const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--font-figtree" });
+// « subsets » : lettres chargées d'avance. Les plus rares ne sont téléchargées que si un texte en contient.
+const bodoni = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-bodoni" });
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 
 export const viewport: Viewport = { themeColor: "#fdf9f5" };
 export const generateStaticParams = () => langs.map((lang) => ({ lang }));
